@@ -43,15 +43,17 @@ PARTS_SPEC = [
     ("wheel_rim_black", "black_matte"),
     ("wheel_rollers_pos", "pink_gloss"),
     ("wheel_rollers_neg", "pink_gloss"),
-    ("wheel_led_core", "led_wheel_core_mat"),
+    ("wheel_led_green", "led_wheel_green_mat"),
+    ("wheel_led_red", "led_wheel_red_mat"),
+    ("wheel_hub_center", "black_piano"),
 ]
 
 MATERIALS = [
     {
         "name": "pink_gloss",
         "pbrMetallicRoughness": {
-            "baseColorFactor": [0.90, 0.07, 0.45, 1.0],
-            "metallicFactor": 0.18,
+            "baseColorFactor": [0.88, 0.06, 0.42, 1.0],
+            "metallicFactor": 0.16,
             "roughnessFactor": 0.24,
         },
     },
@@ -60,7 +62,7 @@ MATERIALS = [
         "pbrMetallicRoughness": {
             "baseColorFactor": [0.06, 0.06, 0.08, 1.0],
             "metallicFactor": 0.25,
-            "roughnessFactor": 0.28,
+            "roughnessFactor": 0.26,
         },
     },
     {
@@ -68,13 +70,13 @@ MATERIALS = [
         "pbrMetallicRoughness": {
             "baseColorFactor": [0.09, 0.09, 0.12, 1.0],
             "metallicFactor": 0.15,
-            "roughnessFactor": 0.52,
+            "roughnessFactor": 0.50,
         },
     },
     {
         "name": "white_accent",
         "pbrMetallicRoughness": {
-            "baseColorFactor": [0.94, 0.94, 0.98, 1.0],
+            "baseColorFactor": [0.95, 0.95, 0.97, 1.0],
             "metallicFactor": 0.05,
             "roughnessFactor": 0.35,
         },
@@ -82,20 +84,29 @@ MATERIALS = [
     {
         "name": "led_strip_mat",
         "pbrMetallicRoughness": {
-            "baseColorFactor": [1.0, 0.86, 0.96, 1.0],
-            "metallicFactor": 0.05,
-            "roughnessFactor": 0.18,
+            "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+            "metallicFactor": 0.02,
+            "roughnessFactor": 0.15,
         },
-        "emissiveFactor": [0.85, 0.30, 0.65],
+        "emissiveFactor": [1.0, 0.98, 0.99],
     },
     {
-        "name": "led_wheel_core_mat",
+        "name": "led_wheel_green_mat",
         "pbrMetallicRoughness": {
-            "baseColorFactor": [0.22, 0.82, 1.0, 1.0],
-            "metallicFactor": 0.15,
-            "roughnessFactor": 0.16,
+            "baseColorFactor": [0.12, 0.96, 0.30, 1.0],
+            "metallicFactor": 0.10,
+            "roughnessFactor": 0.18,
         },
-        "emissiveFactor": [0.18, 0.72, 1.0],
+        "emissiveFactor": [0.10, 0.95, 0.28],
+    },
+    {
+        "name": "led_wheel_red_mat",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [1.0, 0.14, 0.18, 1.0],
+            "metallicFactor": 0.10,
+            "roughnessFactor": 0.18,
+        },
+        "emissiveFactor": [1.0, 0.12, 0.16],
     },
 ]
 MAT_INDEX = {m["name"]: idx for idx, m in enumerate(MATERIALS)}
@@ -279,12 +290,14 @@ def build_glb(openscad_bin: str) -> None:
     def build_wheel_node(prefix: str, pos: list[float], roller_part: str) -> int:
         n_rim = add_node({"name": f"{prefix}_rim_black", "mesh": mesh_index["wheel_rim_black"]})
         n_rol = add_node({"name": f"{prefix}_rollers_pink", "mesh": mesh_index[roller_part]})
-        n_led = add_node({"name": f"{prefix}_led_core", "mesh": mesh_index["wheel_led_core"]})
+        n_led_g = add_node({"name": f"{prefix}_led_green", "mesh": mesh_index["wheel_led_green"]})
+        n_led_r = add_node({"name": f"{prefix}_led_red", "mesh": mesh_index["wheel_led_red"]})
+        n_hub = add_node({"name": f"{prefix}_hub_center", "mesh": mesh_index["wheel_hub_center"]})
         return add_node(
             {
                 "name": f"{prefix}_pivot",
                 "translation": pos,
-                "children": [n_rim, n_rol, n_led],
+                "children": [n_rim, n_rol, n_led_g, n_led_r, n_hub],
             }
         )
 

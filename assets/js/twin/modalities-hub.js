@@ -49,10 +49,12 @@ function localVoiceParser(text) {
 }
 
 export class ModalitiesHub {
-  constructor({ mountEl, syncController, getAuthToken, onLog = () => {} }) {
+  constructor({ mountEl, syncController, getAuthToken, joystickEl = null, joystickInfoEl = null, onLog = () => {} }) {
     this.mountEl = mountEl;
     this.sync = syncController;
     this.getAuthToken = getAuthToken;
+    this.joystickEl = joystickEl;
+    this.joystickInfoEl = joystickInfoEl;
     this.onLog = onLog;
 
     // Estado de cámara / visión (5.1)
@@ -81,103 +83,90 @@ export class ModalitiesHub {
   }
 
   #render() {
-    this.mountEl.className = "glass-card modalities-card";
+    this.mountEl.className = "modalities-inline";
     this.mountEl.innerHTML = `
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-        <span class="twin-title" style="font-size:0.84rem">Modalidades Integradas (1 fuente activa a la vez · STOP al cambiar)</span>
-        <span id="hub-active-badge" class="twin-badge twin-badge-pose">JOYSTICK (4.1)</span>
-      </div>
-
       <div class="modalities-tabs" role="tablist" aria-label="Modalidad de control">
-        <button type="button" class="modality-tab is-active" data-modality="joystick" role="tab" aria-selected="true">Joystick (4.1)</button>
-        <button type="button" class="modality-tab" data-modality="vision" role="tab" aria-selected="false">Gestos (5.1)</button>
-        <button type="button" class="modality-tab" data-modality="sensors" role="tab" aria-selected="false">Giroscopio (5.2)</button>
-        <button type="button" class="modality-tab" data-modality="voice" role="tab" aria-selected="false">Voz IA (5.3)</button>
+        <button type="button" class="modality-tab is-active" data-modality="joystick" role="tab" aria-selected="true">Joystick</button>
+        <button type="button" class="modality-tab" data-modality="vision" role="tab" aria-selected="false">Gestos</button>
+        <button type="button" class="modality-tab" data-modality="sensors" role="tab" aria-selected="false">Sensores</button>
+        <button type="button" class="modality-tab" data-modality="voice" role="tab" aria-selected="false">Voz IA</button>
       </div>
 
-      <!-- 1. Joystick -->
-      <div class="modality-pane" data-pane="joystick">
-        <div>Usa el <strong>Joystick</strong>, los <strong>8 botones adicionales</strong> y <strong>DEMO</strong> del panel. En modo <strong>DEMO</strong> simulan directo en el gemelo 3D sin tráfico físico; en <strong>REAL armado</strong> envían a AWS y animan por WSS.</div>
-      </div>
+      <!-- 1. Joystick (usa la palanca nativa de la tarjeta sin duplicar controles) -->
+      <div class="modality-pane" data-pane="joystick" hidden></div>
 
       <!-- 2. Visión por computadora (5.1) -->
       <div class="modality-pane" data-pane="vision" hidden>
-        <div class="d-flex flex-wrap gap-2 align-items-center">
-          <button type="button" id="hub-vision-start" class="twin-btn twin-btn-primary">Activar cámara (MediaPipe)</button>
-          <button type="button" id="hub-vision-stop" class="twin-btn" disabled>Detener cámara</button>
+        <div class="d-flex flex-wrap gap-1 align-items-center">
+          <button type="button" id="hub-vision-start" class="twin-btn twin-btn-primary">Activar cámara</button>
+          <button type="button" id="hub-vision-stop" class="twin-btn" disabled>Detener</button>
           <span id="hub-vision-status" class="twin-badge">Cámara inactiva</span>
         </div>
-        <div class="d-flex flex-wrap gap-3 align-items-start">
-          <div class="vision-video-wrap">
-            <video id="hub-vision-video" playsinline muted></video>
-          </div>
-          <div class="flex-grow-1 d-flex flex-column gap-1">
-            <div style="font-size:0.72rem; color:#cbbad8">
-              Gestos detectados: <strong>1 dedo</strong> = B Avanzar · <strong>2 dedos</strong> = C Retroceder · <strong>3 dedos</strong> = H Jorobar · <strong>4 dedos</strong> = E Luces · <strong>Puño</strong> = L Giro 360° · <strong>Palma abierta (5)</strong> = STOP.
-            </div>
-            <div class="d-flex flex-wrap gap-1 mt-1">
-              <button type="button" class="twin-btn" data-vision-sim="B">Simular 1 dedo (B)</button>
-              <button type="button" class="twin-btn" data-vision-sim="C">Simular 2 dedos (C)</button>
-              <button type="button" class="twin-btn" data-vision-sim="H">Simular 3 dedos (H)</button>
-              <button type="button" class="twin-btn" data-vision-sim="E">Simular 4 dedos (E)</button>
-              <button type="button" class="twin-btn" data-vision-sim="L">Simular puño (L)</button>
-              <button type="button" class="twin-btn twin-btn-danger" data-vision-sim="STOP">Palma (STOP)</button>
-            </div>
-          </div>
+        <div class="vision-video-wrap">
+          <video id="hub-vision-video" playsinline muted></video>
+        </div>
+        <div style="font-size:0.68rem; color:#cbbad8; line-height:1.25">
+          1 dedo=B · 2=C · 3=H · 4=E · Puño=L · Palma=STOP
+        </div>
+        <div class="d-flex flex-wrap gap-1">
+          <button type="button" class="twin-btn" data-vision-sim="B">1 dedo (B)</button>
+          <button type="button" class="twin-btn" data-vision-sim="C">2 dedos (C)</button>
+          <button type="button" class="twin-btn" data-vision-sim="H">3 dedos (H)</button>
+          <button type="button" class="twin-btn" data-vision-sim="E">4 dedos (E)</button>
+          <button type="button" class="twin-btn" data-vision-sim="L">Puño (L)</button>
+          <button type="button" class="twin-btn twin-btn-danger" data-vision-sim="STOP">STOP</button>
         </div>
       </div>
 
       <!-- 3. Giroscopio / Sensores (5.2) -->
       <div class="modality-pane" data-pane="sensors" hidden>
-        <div class="d-flex flex-wrap gap-2 align-items-center">
-          <button type="button" id="hub-sensor-start" class="twin-btn twin-btn-primary">Activar giroscopio móvil</button>
-          <button type="button" id="hub-sensor-cal" class="twin-btn" disabled>Calibrar neutral</button>
-          <button type="button" id="hub-sensor-stop" class="twin-btn" disabled>Desactivar</button>
-          <span id="hub-sensor-status" class="twin-badge">Inactivo · Simulador disponible</span>
+        <div class="d-flex flex-wrap gap-1 align-items-center">
+          <button type="button" id="hub-sensor-start" class="twin-btn twin-btn-primary">Giroscopio</button>
+          <button type="button" id="hub-sensor-cal" class="twin-btn" disabled>Calibrar</button>
+          <button type="button" id="hub-sensor-stop" class="twin-btn" disabled>Apagar</button>
+          <span id="hub-sensor-status" class="twin-badge">Simulador listo</span>
         </div>
-        <div class="sensor-sliders">
+        <div class="sensor-sliders-vertical">
           <div class="sensor-slider-box">
-            <label for="hub-sim-beta">Inclinación β (Avanzar B / Retroceder C): <span id="hub-val-beta">0°</span></label>
+            <label for="hub-sim-beta">β (B/C): <span id="hub-val-beta">0°</span></label>
             <input id="hub-sim-beta" type="range" class="form-range" min="-35" max="35" value="0">
           </div>
           <div class="sensor-slider-box">
-            <label for="hub-sim-gamma">Lateral γ (Recto Izq G / Der I): <span id="hub-val-gamma">0°</span></label>
+            <label for="hub-sim-gamma">γ (G/I): <span id="hub-val-gamma">0°</span></label>
             <input id="hub-sim-gamma" type="range" class="form-range" min="-35" max="35" value="0">
           </div>
           <div class="sensor-slider-box">
-            <label for="hub-sim-alpha">Giro α (Izq M / Der N): <span id="hub-val-alpha">0°</span></label>
+            <label for="hub-sim-alpha">α (M/N): <span id="hub-val-alpha">0°</span></label>
             <input id="hub-sim-alpha" type="range" class="form-range" min="-40" max="40" value="0">
           </div>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-          <button type="button" id="hub-sim-shake-up" class="twin-btn">Sacudida arriba (H · Jorobar)</button>
-          <button type="button" id="hub-sim-shake-down" class="twin-btn">Sacudida abajo (L · Giro 360°)</button>
+        <div class="d-flex gap-1 flex-wrap">
+          <button type="button" id="hub-sim-shake-up" class="twin-btn">Sacudir ↑ (H)</button>
+          <button type="button" id="hub-sim-shake-down" class="twin-btn">Sacudir ↓ (L)</button>
           <button type="button" id="hub-sim-neutral" class="twin-btn twin-btn-danger">Neutral (STOP)</button>
         </div>
       </div>
 
       <!-- 4. IA por voz (5.3) con confirmación explícita -->
       <div class="modality-pane" data-pane="voice" hidden>
-        <div class="d-flex flex-wrap gap-2 align-items-center">
-          <select id="hub-voice-provider" class="form-select form-select-sm voice-mini-input" style="width:auto">
-            <option value="gemini">Gemini (Audio JSON)</option>
-            <option value="groq">Groq (Whisper + Chat JSON)</option>
+        <div class="d-flex flex-wrap gap-1 align-items-center">
+          <select id="hub-voice-provider" class="form-select form-select-sm voice-mini-input" style="width:auto; padding:2px 24px 2px 6px">
+            <option value="gemini">Gemini</option>
+            <option value="groq">Groq</option>
           </select>
-          <button type="button" id="hub-voice-rec" class="twin-btn twin-btn-primary">Grabar voz (máx. 8 s)</button>
-          <button type="button" id="hub-voice-stop-rec" class="twin-btn twin-btn-mint" disabled>Finalizar</button>
-          <span id="hub-voice-status" class="twin-badge">Confirmación explícita obligatoria</span>
+          <button type="button" id="hub-voice-rec" class="twin-btn twin-btn-primary">Grabar (8 s)</button>
+          <button type="button" id="hub-voice-stop-rec" class="twin-btn twin-btn-mint" disabled>Fin</button>
         </div>
-        <form id="hub-voice-text-form" class="d-flex gap-2">
-          <input id="hub-voice-text" type="text" class="form-control form-control-sm voice-mini-input" placeholder="Texto de prueba (ej. haz lo contrario de avanzar a la izquierda, jorobar, giro 360...)" autocapitalize="none" autocorrect="off">
-          <button type="submit" class="twin-btn">Interpretar</button>
+        <span id="hub-voice-status" class="twin-badge">Confirmación explícita obligatoria</span>
+        <form id="hub-voice-text-form" class="d-flex gap-1">
+          <input id="hub-voice-text" type="text" class="form-control form-control-sm voice-mini-input" placeholder="Ej. jorobar, avanza, contrario izq..." autocapitalize="none" autocorrect="off">
+          <button type="submit" class="twin-btn">IA</button>
         </form>
         <div class="voice-proposal-strip">
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span id="hub-voice-proposal-text" style="font-size:0.75rem; color:#f4e6fb">Sin propuesta de IA pendiente.</span>
-            <div class="d-flex gap-2">
-              <button type="button" id="hub-voice-confirm" class="twin-btn twin-btn-mint" disabled>Confirmar y ejecutar</button>
-              <button type="button" id="hub-voice-discard" class="twin-btn" disabled>Descartar</button>
-            </div>
+          <span id="hub-voice-proposal-text" style="font-size:0.71rem; color:#f4e6fb">Sin propuesta de IA pendiente.</span>
+          <div class="d-flex gap-1">
+            <button type="button" id="hub-voice-confirm" class="twin-btn twin-btn-mint flex-grow-1" disabled>Confirmar</button>
+            <button type="button" id="hub-voice-discard" class="twin-btn" disabled>Descartar</button>
           </div>
         </div>
       </div>
@@ -263,14 +252,9 @@ export class ModalitiesHub {
   }
 
   #updateTabsUI(activeModality) {
-    const labels = {
-      joystick: "JOYSTICK (4.1)",
-      vision: "GESTOS IA (5.1)",
-      sensors: "GIROSCOPIO (5.2)",
-      voice: "VOZ IA (5.3)"
-    };
-    const badge = this.mountEl.querySelector("#hub-active-badge");
-    if (badge) badge.textContent = labels[activeModality] || activeModality.toUpperCase();
+    const isJoystick = activeModality === CONTROL_MODALITIES.JOYSTICK;
+    if (this.joystickEl) this.joystickEl.hidden = !isJoystick;
+    if (this.joystickInfoEl) this.joystickInfoEl.hidden = !isJoystick;
 
     this.mountEl.querySelectorAll(".modality-tab").forEach(btn => {
       const on = btn.getAttribute("data-modality") === activeModality;
@@ -278,7 +262,8 @@ export class ModalitiesHub {
       btn.setAttribute("aria-selected", on ? "true" : "false");
     });
     this.mountEl.querySelectorAll(".modality-pane").forEach(pane => {
-      pane.hidden = pane.getAttribute("data-pane") !== activeModality;
+      const paneName = pane.getAttribute("data-pane");
+      pane.hidden = isJoystick || paneName !== activeModality;
     });
   }
 

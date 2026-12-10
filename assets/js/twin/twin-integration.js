@@ -24,9 +24,9 @@ const BASE_ID_TO_CODE = Object.freeze({
   13: "N"
 });
 
-function buildTwinCardHtml({ prefix, readOnly }) {
+function buildTwinCardHtml({ prefix, readOnly, inlineTrace = true }) {
   const modeControls = readOnly
-    ? `<span class="twin-badge twin-badge-real-armed">SINCRONIZADO WSS · SOLO LECTURA</span>`
+    ? `<span class="twin-badge twin-badge-real-armed">WSS · SOLO LECTURA</span>`
     : `
       <div class="twin-toolbar">
         <button type="button" id="${prefix}-mode-demo" class="twin-btn is-active">DEMO</button>
@@ -36,18 +36,28 @@ function buildTwinCardHtml({ prefix, readOnly }) {
       </div>
     `;
 
+  const traceHtml = inlineTrace
+    ? `
+      <div class="twin-trace-grid is-compact">
+        <div class="twin-trace-item"><span>Estado WSS</span><strong id="${prefix}-trace-wss">—</strong></div>
+        <div class="twin-trace-item"><span>Postura · Luces</span><strong id="${prefix}-trace-posture">ENDEREZADO · ON</strong></div>
+      </div>
+      <div id="${prefix}-log-line" class="twin-log-strip">Gemelo Digital sincronizado en MONITOREO (solo lectura por WSS).</div>
+    `
+    : "";
+
   return `
     <div class="twin-header">
       <div class="twin-title-row">
-        <h2 class="twin-title">${readOnly ? "Gemelo Digital 3D · Monitoreo en Tiempo Real" : "Gemelo Digital 3D · Terreneitor Rosa (OpenSCAD)"}</h2>
-        <span id="${prefix}-mode-badge" class="twin-badge ${readOnly ? "twin-badge-real-armed" : "twin-badge-demo"}">${readOnly ? "MONITOREO WSS" : "DEMO LOCAL"}</span>
-        <span id="${prefix}-pose-badge" class="twin-badge twin-badge-pose">Pose estimada (sin sensores)</span>
+        <h2 class="twin-title">${readOnly ? "Gemelo 3D · Monitoreo WSS" : "Gemelo Digital 3D · Terreneitor"}</h2>
+        <span id="${prefix}-mode-badge" class="twin-badge ${readOnly ? "twin-badge-real-armed" : "twin-badge-demo"}">${readOnly ? "MONITOREO" : "DEMO LOCAL"}</span>
+        <span id="${prefix}-pose-badge" class="twin-badge twin-badge-pose">Pose estimada</span>
       </div>
       ${modeControls}
     </div>
 
-    <div class="twin-stage-wrap ${readOnly ? "is-monitoring" : ""}" id="${prefix}-stage-wrap">
-      <div class="twin-loading-banner" id="${prefix}-loading">Cargando Terreneitor 3D articulado (OpenSCAD GLB)...</div>
+    <div class="twin-stage-wrap ${readOnly ? "is-monitoring" : "is-control"}" id="${prefix}-stage-wrap">
+      <div class="twin-loading-banner" id="${prefix}-loading">Cargando Terreneitor 3D articulado...</div>
       <div class="twin-canvas-host" id="${prefix}-canvas-host"></div>
 
       <div class="twin-overlay-top">
@@ -61,21 +71,28 @@ function buildTwinCardHtml({ prefix, readOnly }) {
           <button type="button" class="twin-btn" data-cam="front">Frente</button>
           <button type="button" class="twin-btn" data-cam="side">Lateral</button>
           <button type="button" class="twin-btn" data-cam="top">Arriba</button>
-          <button type="button" class="twin-btn" id="${prefix}-reset-view">Restablecer vista</button>
-          <button type="button" class="twin-btn" id="${prefix}-reset-pose" title="Solo reinicio visual; no afecta al vehículo físico">Reset visual</button>
-          <button type="button" class="twin-btn" id="${prefix}-fullscreen">Pantalla completa</button>
+          <button type="button" class="twin-btn" id="${prefix}-reset-view">Vista</button>
+          <button type="button" class="twin-btn" id="${prefix}-reset-pose" title="Solo reinicio visual; no afecta al vehículo físico">Reset</button>
+          <button type="button" class="twin-btn" id="${prefix}-fullscreen">Full</button>
         </div>
       </div>
     </div>
+    ${traceHtml}
+  `;
+}
 
-    <div class="twin-trace-grid">
-      <div class="twin-trace-item"><span>Solicitado</span><strong id="${prefix}-trace-req">—</strong></div>
-      <div class="twin-trace-item"><span>Aceptado HTTP</span><strong id="${prefix}-trace-http">—</strong></div>
-      <div class="twin-trace-item"><span>Reportado WSS</span><strong id="${prefix}-trace-wss">—</strong></div>
-      <div class="twin-trace-item"><span>Postura · Luces</span><strong id="${prefix}-trace-posture">ENDEREZADO · ON</strong></div>
+function buildRightTraceBoxHtml(prefix) {
+  return `
+    <div class="twin-side-trace" id="${prefix}-side-trace">
+      <div class="twin-side-trace-title">Trazabilidad del Gemelo 3D</div>
+      <div class="twin-trace-grid is-side">
+        <div class="twin-trace-item"><span>Solicitado</span><strong id="${prefix}-trace-req">—</strong></div>
+        <div class="twin-trace-item"><span>HTTP</span><strong id="${prefix}-trace-http">—</strong></div>
+        <div class="twin-trace-item"><span>WSS</span><strong id="${prefix}-trace-wss">—</strong></div>
+        <div class="twin-trace-item"><span>Postura · Luces</span><strong id="${prefix}-trace-posture">ENDEREZADO · ON</strong></div>
+      </div>
+      <div id="${prefix}-log-line" class="twin-log-strip">Gemelo Digital iniciado en modo DEMO local (sin peticiones físicas).</div>
     </div>
-
-    <div id="${prefix}-log-line" class="twin-log-strip">Gemelo Digital iniciado en ${readOnly ? "MONITOREO (solo lectura por WSS)" : "modo DEMO local (sin peticiones físicas)"}.</div>
   `;
 }
 
@@ -109,21 +126,38 @@ function initTwinSystem() {
     }
   });
 
-  // 2. Reemplazar la imagen estática en CONTROL por el Gemelo Digital 3D
+  // 2. Reemplazar la imagen estática en CONTROL por el Gemelo Digital 3D compacto
   const controlShell = document.createElement("section");
   controlShell.id = "control-twin-shell";
   controlShell.className = "glass-card twin-shell";
-  controlShell.innerHTML = buildTwinCardHtml({ prefix: "ctrl-twin", readOnly: false });
+  controlShell.innerHTML = buildTwinCardHtml({ prefix: "ctrl-twin", readOnly: false, inlineTrace: false });
   vehicleArt.replaceWith(controlShell);
 
-  // 3. Montar Hub de 4 Modalidades (Joystick 4.1, Gestos 5.1, Giroscopio 5.2, Voz IA 5.3)
-  const hubMount = document.createElement("section");
+  // 3. Montar Hub de 4 Modalidades dentro de la columna izquierda (Control de movimiento)
+  //    y Trazabilidad del Gemelo dentro del espacio libre inferior de la columna derecha (DEMO)
+  const joystickCard = document.querySelector(".joystick-column .joystick-card");
+  const joystickEl = joystickCard?.querySelector(".joystick") || null;
+  const joystickInfoEl = joystickCard?.querySelector(".info-box") || null;
+  const hubMount = document.createElement("div");
   hubMount.id = "control-modalities-hub";
-  controlShell.insertAdjacentElement("afterend", hubMount);
+  if (joystickCard && joystickEl) {
+    joystickCard.insertBefore(hubMount, joystickEl);
+  } else {
+    controlShell.insertAdjacentElement("afterend", hubMount);
+  }
+
+  const demoCard = document.querySelector(".demo-column .demo-card");
+  if (demoCard && !document.getElementById("ctrl-twin-side-trace")) {
+    const traceWrapper = document.createElement("div");
+    traceWrapper.innerHTML = buildRightTraceBoxHtml("ctrl-twin");
+    demoCard.appendChild(traceWrapper.firstElementChild);
+  }
 
   const modalitiesHub = new ModalitiesHub({
     mountEl: hubMount,
     syncController: controlSync,
+    joystickEl,
+    joystickInfoEl,
     getAuthToken: () => window.SCARLETTE_AUTH?.obtenerToken?.() || sessionStorage.getItem("scarlette_token") || null,
     onLog: (_lvl, msg) => {
       const el = document.getElementById("ctrl-twin-log-line");
@@ -314,11 +348,12 @@ function initTwinSystem() {
     const monPanel = document.getElementById("user-monitoring-panel");
     if (!monPanel || document.getElementById("mon-twin-shell")) return;
 
+    monPanel.classList.add("has-twin-layout");
     const card = document.createElement("section");
     card.id = "mon-twin-shell";
     card.className = "glass-card twin-shell monitoring-twin-card";
-    card.innerHTML = buildTwinCardHtml({ prefix: "mon-twin", readOnly: true });
-    monPanel.prepend(card);
+    card.innerHTML = buildTwinCardHtml({ prefix: "mon-twin", readOnly: true, inlineTrace: true });
+    monPanel.appendChild(card);
 
     monMotion = new TwinMotionEngine();
     monSync = new TwinSyncController({

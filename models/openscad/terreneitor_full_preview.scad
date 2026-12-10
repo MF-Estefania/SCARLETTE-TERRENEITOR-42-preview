@@ -19,8 +19,11 @@ module full_wheel(angle_sign = 1) {
     rotate([wheel_spin, 0, 0]) {
         color([0.08, 0.08, 0.11]) part_wheel_rim_black();
         color([0.92, 0.09, 0.49]) part_wheel_rollers_pink(angle_sign);
-        color(lights_on ? [0.22, 0.88, 1.0, 0.92] : [0.55, 0.62, 0.72, 0.85])
-            part_wheel_led_core();
+        color(lights_on ? [0.10, 0.98, 0.30, 0.94] : [0.35, 0.45, 0.38, 0.85])
+            part_wheel_led_green();
+        color(lights_on ? [1.0, 0.12, 0.16, 0.94] : [0.48, 0.30, 0.32, 0.85])
+            part_wheel_led_red();
+        color([0.10, 0.10, 0.13]) part_wheel_hub_center();
     }
 }
 
@@ -45,7 +48,7 @@ module terreneitor_assembly() {
         color([0.92, 0.09, 0.49]) part_hull_body_pink();
         color([0.09, 0.09, 0.12]) part_hull_decal_plate();
         color([0.95, 0.95, 0.98]) part_hull_white_accents();
-        color(lights_on ? [1.0, 0.88, 0.96] : [0.70, 0.68, 0.74])
+        color(lights_on ? [1.0, 1.0, 1.0] : [0.70, 0.70, 0.72])
             part_hull_led_strips();
 
         axle_assembly(true);

@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const DEFAULT_MODEL_URL = "assets/models/terreneitor.glb?v=54-1";
+const DEFAULT_MODEL_URL = "assets/models/terreneitor.glb?v=54-2";
 
 export class TwinModelViewer {
   constructor({
@@ -35,7 +35,9 @@ export class TwinModelViewer {
     this.nodes = {};
     this.ledStripMaterials = [];
     this.ledCoreMaterials = [];
-    this.underglowLight = null;
+    this.underglowGreen = null;
+    this.underglowRed = null;
+    this.underglowWhite = null;
     this.musicRing = null;
 
     this.rafId = null;
@@ -84,11 +86,11 @@ export class TwinModelViewer {
     this.controls.target.set(0, 0.055, 0);
     this.controls.update();
 
-    // Iluminación de estudio + acentos neón SCARLETTE
-    const hemi = new THREE.HemisphereLight(0xf6e6ff, 0x1b0f26, 0.9);
+    // Iluminación neutra blanca de estudio (sin tinte azul, colores reales del Terreneitor)
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x241628, 1.05);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xffffff, 1.85);
+    const sun = new THREE.DirectionalLight(0xffffff, 1.95);
     sun.position.set(0.85, 1.45, 0.9);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
@@ -101,20 +103,20 @@ export class TwinModelViewer {
     sun.shadow.bias = -0.0005;
     this.scene.add(sun);
 
-    const pinkRim = new THREE.DirectionalLight(0xff2d8d, 0.95);
-    pinkRim.position.set(-0.9, 0.65, -0.8);
-    this.scene.add(pinkRim);
+    const softFill = new THREE.DirectionalLight(0xfff5fa, 0.72);
+    softFill.position.set(-0.9, 0.7, -0.8);
+    this.scene.add(softFill);
 
-    const cyanFill = new THREE.DirectionalLight(0x38d9ff, 0.55);
-    cyanFill.position.set(0.7, 0.4, -0.9);
-    this.scene.add(cyanFill);
+    const backWhite = new THREE.DirectionalLight(0xffffff, 0.55);
+    backWhite.position.set(0.7, 0.45, -0.95);
+    this.scene.add(backWhite);
 
     // Suelo con cuadrícula métrica (cada cuadro = 10 cm) y sombras reales
     const floorGeo = new THREE.CircleGeometry(1.45, 48);
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0x130c1d,
       roughness: 0.78,
-      metalness: 0.18
+      metalness: 0.16
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -140,10 +142,18 @@ export class TwinModelViewer {
     this.musicRing.position.y = 0.002;
     this.scene.add(this.musicRing);
 
-    // Luz inferior dinámica vinculada a E · CONTROL / LUCES
-    this.underglowLight = new THREE.PointLight(0x39d5ff, 0.55, 0.65);
-    this.underglowLight.position.set(0, 0.035, 0);
-    this.scene.add(this.underglowLight);
+    // Iluminación real fiel al Terreneitor físico: verde/rojo en ruedas y blanco en centro
+    this.underglowGreen = new THREE.PointLight(0x18ff4a, 0.42, 0.42);
+    this.underglowGreen.position.set(-0.08, 0.032, -0.09);
+    this.scene.add(this.underglowGreen);
+
+    this.underglowRed = new THREE.PointLight(0xff1e2d, 0.42, 0.42);
+    this.underglowRed.position.set(0.08, 0.032, 0.09);
+    this.scene.add(this.underglowRed);
+
+    this.underglowWhite = new THREE.PointLight(0xffffff, 0.28, 0.36);
+    this.underglowWhite.position.set(0, 0.042, 0);
+    this.scene.add(this.underglowWhite);
 
     // ResizeObserver para adaptarse a cambios de pestaña, escritorio, móvil y pantalla completa
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -172,7 +182,10 @@ export class TwinModelViewer {
             if (obj.material?.name === "led_strip_mat") {
               obj.material = obj.material.clone();
               this.ledStripMaterials.push(obj.material);
-            } else if (obj.material?.name === "led_wheel_core_mat") {
+            } else if (
+              obj.material?.name === "led_wheel_green_mat" ||
+              obj.material?.name === "led_wheel_red_mat"
+            ) {
               obj.material = obj.material.clone();
               this.ledCoreMaterials.push(obj.material);
             }
@@ -320,10 +333,10 @@ export class TwinModelViewer {
     if (this.nodes.wheel_rl_pivot) this.nodes.wheel_rl_pivot.rotation.x = pose.wheelAngles.rl;
     if (this.nodes.wheel_rr_pivot) this.nodes.wheel_rr_pivot.rotation.x = pose.wheelAngles.rr;
 
-    // Luces LED (E · CONTROL / LUCES) + pulso suave de música (K · MUSICA)
+    // Luces LED fieles al Terreneitor físico: blanco en centro, verde y rojo en ruedas
     const pulseBoost = pose.musicActive ? 0.65 + 0.85 * pose.musicPulse : 1.0;
-    const stripIntensity = pose.lightsOn ? 1.15 * pulseBoost : 0.04;
-    const coreIntensity = pose.lightsOn ? 1.35 * pulseBoost : 0.05;
+    const stripIntensity = pose.lightsOn ? 1.35 * pulseBoost : 0.04;
+    const coreIntensity = pose.lightsOn ? 1.45 * pulseBoost : 0.05;
 
     for (const mat of this.ledStripMaterials) {
       mat.emissiveIntensity = stripIntensity;
@@ -332,10 +345,19 @@ export class TwinModelViewer {
       mat.emissiveIntensity = coreIntensity;
     }
 
-    if (this.underglowLight) {
-      this.underglowLight.position.set(pose.x, 0.035, pose.z);
-      this.underglowLight.intensity = pose.lightsOn ? 0.65 * pulseBoost : 0.0;
-      this.underglowLight.color.setHex(pose.musicActive && pose.musicPulse > 0.5 ? 0xff2d8d : 0x39d5ff);
+    const cosY = Math.cos(pose.yaw);
+    const sinY = Math.sin(pose.yaw);
+    if (this.underglowGreen) {
+      this.underglowGreen.position.set(pose.x - 0.09 * cosY - 0.09 * sinY, 0.032, pose.z + 0.09 * sinY - 0.09 * cosY);
+      this.underglowGreen.intensity = pose.lightsOn ? 0.45 * pulseBoost : 0.0;
+    }
+    if (this.underglowRed) {
+      this.underglowRed.position.set(pose.x + 0.09 * cosY + 0.09 * sinY, 0.032, pose.z - 0.09 * sinY + 0.09 * cosY);
+      this.underglowRed.intensity = pose.lightsOn ? 0.45 * pulseBoost : 0.0;
+    }
+    if (this.underglowWhite) {
+      this.underglowWhite.position.set(pose.x, 0.042, pose.z);
+      this.underglowWhite.intensity = pose.lightsOn ? 0.30 * pulseBoost : 0.0;
     }
 
     if (this.musicRing) {

@@ -1,11 +1,12 @@
-/* Estilos del Gemelo Digital 3D y Hub Multimodal (Práctica 5.4 — SCARLETTE) */
+/* Estilos del Gemelo Digital 3D y Hub Multimodal (Práctica 5.4 — SCARLETTE)
+   Mantiene 100% la estética oscura neón de SCARLETTE y elimina desbordamiento vertical en CONTROL y MONITOREO. */
 
 .twin-shell {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px !important;
-  border: 1px solid rgba(255, 45, 141, 0.45) !important;
+  gap: 7px;
+  padding: 10px 12px !important;
+  border: 1px solid rgba(255, 45, 141, 0.42) !important;
   background: rgba(20, 12, 30, 0.94) !important;
 }
 
@@ -14,32 +15,32 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .twin-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .twin-title {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: 0.88rem;
   font-weight: 800;
   color: #ff8bc8;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .twin-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
   color: #efe2f7;
@@ -73,18 +74,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .twin-btn {
   appearance: none;
-  border: 1px solid rgba(255, 77, 166, 0.48);
+  border: 1px solid rgba(255, 77, 166, 0.45);
   background: rgba(255, 255, 255, 0.05);
   color: #f7eefb;
-  font-size: 0.72rem;
+  font-size: 0.69rem;
   font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 8px;
+  padding: 3px 8px;
+  border-radius: 7px;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -126,15 +127,21 @@
 .twin-stage-wrap {
   position: relative;
   width: 100%;
-  height: 310px;
-  border-radius: 12px;
+  height: 235px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(255, 77, 166, 0.3);
   background: #0d0815;
 }
 
+.twin-stage-wrap.is-control {
+  height: 220px;
+}
+
 .twin-stage-wrap.is-monitoring {
-  height: 270px;
+  flex: 1 1 auto;
+  min-height: 205px;
+  height: 225px;
 }
 
 .twin-canvas-host {
@@ -150,13 +157,13 @@
 
 .twin-overlay-top {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  right: 8px;
+  top: 6px;
+  left: 6px;
+  right: 6px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   pointer-events: none;
   flex-wrap: wrap;
 }
@@ -165,22 +172,22 @@
   pointer-events: auto;
   background: rgba(11, 7, 17, 0.82);
   border: 1px solid rgba(255, 77, 166, 0.35);
-  border-radius: 8px;
-  padding: 3px 8px;
-  font-size: 0.68rem;
+  border-radius: 7px;
+  padding: 2px 7px;
+  font-size: 0.65rem;
   color: #efe2f7;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .twin-overlay-bottom {
   position: absolute;
-  bottom: 8px;
-  left: 8px;
-  right: 8px;
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
   pointer-events: none;
 }
@@ -199,10 +206,10 @@
   place-items: center;
   background: rgba(11, 7, 17, 0.82);
   color: #ff8bc8;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
   text-align: center;
-  padding: 16px;
+  padding: 14px;
   z-index: 4;
 }
 
@@ -210,23 +217,46 @@
   display: none !important;
 }
 
+/* Trazabilidad compacta (en columna derecha de CONTROL y debajo del visor en MONITOREO) */
+.twin-side-trace {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 77, 166, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.twin-side-trace-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ff8bc8;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
 .twin-trace-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
+}
+
+.twin-trace-grid.is-side,
+.twin-trace-grid.is-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .twin-trace-item {
   background: rgba(12, 7, 19, 0.82);
   border: 1px solid rgba(255, 77, 166, 0.18);
-  border-radius: 8px;
-  padding: 5px 8px;
-  font-size: 0.7rem;
+  border-radius: 7px;
+  padding: 4px 7px;
+  font-size: 0.67rem;
 }
 
 .twin-trace-item span {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   color: #bba9c7;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -238,35 +268,47 @@
   word-break: break-word;
 }
 
-/* Hub de 4 Modalidades en CONTROL */
-.modalities-card {
-  margin-top: 10px;
-  padding: 10px 12px !important;
-  border: 1px solid rgba(255, 77, 166, 0.35) !important;
-  background: rgba(20, 12, 30, 0.92) !important;
+.twin-log-strip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.65rem;
+  color: #d9c9e8;
+  background: rgba(10, 6, 16, 0.84);
+  border: 1px solid rgba(255, 77, 166, 0.2);
+  border-radius: 7px;
+  padding: 4px 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Modalidades Integradas dentro de la columna izquierda (Control de movimiento) */
+.modalities-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .modalities-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 4px;
 }
 
 .modality-tab {
   appearance: none;
-  border: 1px solid rgba(255, 77, 166, 0.3);
+  border: 1px solid rgba(255, 77, 166, 0.32);
   background: rgba(255, 255, 255, 0.04);
   color: #d6c5e3;
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 6px 6px;
-  border-radius: 8px;
+  padding: 5px 2px;
+  border-radius: 7px;
   cursor: pointer;
 }
 
 .modality-tab.is-active {
-  background: rgba(255, 45, 141, 0.25);
+  background: rgba(255, 45, 141, 0.28);
   border-color: #ff2d8d;
   color: #fff;
 }
@@ -274,8 +316,8 @@
 .modality-pane {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 0.78rem;
+  gap: 7px;
+  font-size: 0.74rem;
   color: #efe2f7;
 }
 
@@ -286,8 +328,7 @@
 .vision-video-wrap {
   position: relative;
   width: 100%;
-  max-width: 340px;
-  height: 165px;
+  height: 135px;
   border-radius: 8px;
   overflow: hidden;
   background: #090510;
@@ -301,32 +342,32 @@
   transform: scaleX(-1);
 }
 
-.sensor-sliders {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+.sensor-sliders-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .sensor-slider-box {
   background: rgba(11, 7, 17, 0.8);
   border: 1px solid rgba(255, 77, 166, 0.2);
-  border-radius: 8px;
-  padding: 6px 8px;
+  border-radius: 7px;
+  padding: 4px 8px;
 }
 
 .sensor-slider-box label {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: #ff8bc8;
   font-weight: 700;
-  margin-bottom: 4px;
+  margin-bottom: 1px;
 }
 
 .voice-proposal-strip {
   background: rgba(11, 7, 17, 0.85);
   border: 1px solid rgba(255, 77, 166, 0.3);
   border-radius: 8px;
-  padding: 8px;
+  padding: 7px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -336,41 +377,104 @@
   background: #0d0815 !important;
   color: #fff !important;
   border: 1px solid rgba(255, 77, 166, 0.35) !important;
-  font-size: 0.78rem !important;
+  font-size: 0.74rem !important;
 }
 
-.monitoring-twin-card {
-  margin-bottom: 14px;
+/* Ajuste compacto de CONTROL en escritorio para evitar desbordamiento vertical */
+@media (min-width: 1200px) {
+  .panel-page.user-navigation .center-column {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .panel-page.user-navigation .additional-card {
+    padding: 10px 12px !important;
+  }
+
+  .panel-page.user-navigation .additional-card .card-heading {
+    margin-bottom: 6px !important;
+    padding-bottom: 6px !important;
+    font-size: 0.92rem !important;
+  }
+
+  .panel-page.user-navigation .additional-card .movement-grid {
+    gap: 6px !important;
+  }
+
+  .panel-page.user-navigation .additional-card .movement {
+    min-height: 54px !important;
+    padding: 6px 4px !important;
+  }
+
+  .panel-page.user-navigation .lights-estimation,
+  .panel-page.user-navigation .lights-estimation-status {
+    margin-top: 4px !important;
+    font-size: 0.7rem !important;
+  }
+
+  .panel-page.user-navigation .demo-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
 }
 
-.twin-log-strip {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.69rem;
-  color: #d9c9e8;
-  background: rgba(10, 6, 16, 0.84);
-  border: 1px solid rgba(255, 77, 166, 0.2);
-  border-radius: 8px;
-  padding: 5px 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* Ajuste balanceado de MONITOREO en 2 columnas exactas (0 scroll vertical en escritorio) */
+@media (min-width: 992px) {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr) !important;
+    grid-template-rows: auto 1fr !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    align-items: stretch !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout .last-movement {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    margin-bottom: 0 !important;
+    padding: 12px 14px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout .last-movement-fields {
+    margin: 8px 0 6px !important;
+    gap: 10px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout #mon-twin-shell {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout .movement-history {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout .history-table-scroll {
+    flex: 1 1 auto !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+  }
 }
 
-@media (max-width: 767.98px) {
-  .twin-stage-wrap {
-    height: 245px;
+@media (max-width: 991.98px) {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
   }
 
-  .twin-trace-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .modalities-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .sensor-sliders {
-    grid-template-columns: 1fr;
+  .twin-stage-wrap,
+  .twin-stage-wrap.is-control,
+  .twin-stage-wrap.is-monitoring {
+    height: 235px;
   }
 
   .voice-mini-input {

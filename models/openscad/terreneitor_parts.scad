@@ -248,18 +248,36 @@ module part_wheel_rollers_pink(angle_sign = 1) {
 }
 
 // ----------------------------------------------------------------------------
-// 10. NÚCLEO LED TRANSLÚCIDO EN EL CENTRO DE CADA RUEDA (fotos 1, 2 y 5)
+// 10. NÚCLEO LED BICOLOR (VERDE + ROJO) EN CADA RUEDA (fiel a fotos físicas)
 // ----------------------------------------------------------------------------
-module part_wheel_led_core() {
-    // Anillo luminoso en ambas caras (exterior visible)
+module _wheel_led_ring_raw() {
     for (sx = [-1, 1]) {
         translate([sx * (WHEEL_WIDTH / 2.0 - 1.2), 0, 0])
             rotate([0, 90, 0])
-                cylinder(h = 4.2, r = CORE_LED_RAD, center = true, $fn = 28);
+                difference() {
+                    cylinder(h = 4.2, r = CORE_LED_RAD, center = true, $fn = 28);
+                    cylinder(h = 5.0, r = 7.5, center = true, $fn = 20);
+                }
     }
-    // Tapa central interior reflectora
+}
+
+module part_wheel_led_green() {
+    intersection() {
+        _wheel_led_ring_raw();
+        translate([0, 0, 20]) cube([60, 60, 40], center = true);
+    }
+}
+
+module part_wheel_led_red() {
+    intersection() {
+        _wheel_led_ring_raw();
+        translate([0, 0, -20]) cube([60, 60, 40], center = true);
+    }
+}
+
+module part_wheel_hub_center() {
     rotate([0, 90, 0])
-        cylinder(h = WHEEL_WIDTH + 1.4, r = 9.5, center = true, $fn = 20);
+        cylinder(h = WHEEL_WIDTH + 1.2, r = 7.8, center = true, $fn = 20);
 }
 
 // ----------------------------------------------------------------------------
@@ -275,4 +293,6 @@ if (PART == "axle_emblem_pink")     part_axle_emblem_pink();
 if (PART == "wheel_rim_black")      part_wheel_rim_black();
 if (PART == "wheel_rollers_pos")    part_wheel_rollers_pink(1);
 if (PART == "wheel_rollers_neg")    part_wheel_rollers_pink(-1);
-if (PART == "wheel_led_core")       part_wheel_led_core();
+if (PART == "wheel_led_green")      part_wheel_led_green();
+if (PART == "wheel_led_red")        part_wheel_led_red();
+if (PART == "wheel_hub_center")     part_wheel_hub_center();
