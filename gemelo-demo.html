@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visor 3D DEMO · Gemelo Digital Terreneitor (Práctica 5.4)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/css/twin.css?v=54-1" rel="stylesheet">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 15% 10%, rgba(255,45,141,0.16), transparent 40%), #0b0711;
+      color: #f7f1fa;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .demo-wrap { max-width: 1120px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .cmd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; }
+    footer { text-align: center; font-size: 0.75rem; color: #bba9c7; padding: 8px 0; }
+    a { color: #ff8bc8; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="demo-wrap">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h1 class="m-0" style="font-size:1.15rem; font-weight:800; color:#fff">SCARLETTE <span style="color:#ff8bc8">GEMELO DIGITAL 3D (DEMO LOCAL)</span></h1>
+        <div style="font-size:0.75rem; color:#bba9c7">Práctica 5.4 · Terreneitor 4WD Rosa articulado (OpenSCAD -> GLB -> Three.js) · Sin tráfico físico</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="twin-btn" href="index.html">Iniciar sesión en CONTROL + MONITOREO</a>
+        <a class="twin-btn" href="tests/twin-test-runner.html">Pruebas unitarias (7/7)</a>
+      </div>
+    </div>
+
+    <section class="twin-shell" style="border-radius:14px">
+      <div class="twin-header">
+        <div class="twin-title-row">
+          <h2 class="twin-title">Terreneitor 4WD Rosa · Escala real 0.300 m × 0.180 m</h2>
+          <span class="twin-badge twin-badge-demo">DEMO LOCAL (SIN HARDWARE)</span>
+          <span id="demo-pose-badge" class="twin-badge twin-badge-pose">Pose simulada (sin sensores)</span>
+        </div>
+        <button type="button" id="demo-stop" class="twin-btn twin-btn-danger">STOP (Esc)</button>
+      </div>
+
+      <div class="twin-stage-wrap" id="demo-stage-wrap" style="height:390px">
+        <div class="twin-loading-banner" id="demo-loading">Cargando Terreneitor 3D articulado (OpenSCAD GLB)...</div>
+        <div class="twin-canvas-host" id="demo-canvas-host"></div>
+        <div class="twin-overlay-top">
+          <span id="demo-cmd-chip" class="twin-hud-chip">Comando: DETENIDO</span>
+          <span id="demo-fps-chip" class="twin-hud-chip">FPS: --</span>
+        </div>
+        <div class="twin-overlay-bottom">
+          <div class="twin-cam-pills">
+            <button type="button" class="twin-btn" data-cam="iso">45°</button>
+            <button type="button" class="twin-btn" data-cam="front">Frente</button>
+            <button type="button" class="twin-btn" data-cam="side">Lateral</button>
+            <button type="button" class="twin-btn" data-cam="top">Arriba</button>
+            <button type="button" class="twin-btn" id="demo-reset-view">Restablecer vista</button>
+            <button type="button" class="twin-btn" id="demo-reset-pose">Reset visual</button>
+            <button type="button" class="twin-btn" id="demo-fullscreen">Pantalla completa</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-grid" aria-label="Comandos reales del catálogo Terreneitor en DEMO">
+        <button type="button" class="twin-btn" data-cmd="B">B · AVANZAR</button>
+        <button type="button" class="twin-btn" data-cmd="C">C · RETROCEDER</button>
+        <button type="button" class="twin-btn" data-cmd="D">D · DIAGONAL IZQ.</button>
+        <button type="button" class="twin-btn" data-cmd="F">F · DIAGONAL DER.</button>
+        <button type="button" class="twin-btn" data-cmd="G">G · RECTO IZQ.</button>
+        <button type="button" class="twin-btn" data-cmd="I">I · RECTO DER.</button>
+        <button type="button" class="twin-btn" data-cmd="M">M · GIRO IZQ.</button>
+        <button type="button" class="twin-btn" data-cmd="N">N · GIRO DER.</button>
+        <button type="button" class="twin-btn" data-cmd="L">L · GIRO 360°</button>
+        <button type="button" class="twin-btn twin-btn-primary" data-cmd="H">H · ENDEREZAR / JOROBAR</button>
+        <button type="button" class="twin-btn twin-btn-mint" data-cmd="E">E · CONTROL / LUCES</button>
+        <button type="button" class="twin-btn" data-cmd="K">K · MUSICA</button>
+        <button type="button" class="twin-btn" data-cmd="J">J · SECUENCIA DEMO</button>
+      </div>
+    </section>
+
+    <footer>Desarrollado por Karen Marín · Ingeniería en Sistemas Computacionales · Implementación de Soluciones I © 2026</footer>
+  </main>
+
+  <script type="module">
+    import { TwinMotionEngine } from "./assets/js/twin/twin-motion.js";
+    import { TwinModelViewer } from "./assets/js/twin/twin-model.js";
+
+    const motion = new TwinMotionEngine();
+    const viewer = new TwinModelViewer({
+      container: document.getElementById("demo-canvas-host"),
+      motionEngine: motion,
+      onLoadStatus: ({ state, message }) => {
+        const b = document.getElementById("demo-loading");
+        if (state === "ready") b.hidden = true;
+        else { b.hidden = false; b.textContent = message; }
+      },
+      onMetrics: ({ fps, pose }) => {
+        document.getElementById("demo-fps-chip").textContent = `FPS: ${fps} · Postura: ${pose?.postureMode || "-"} (${(pose?.archDeg || 0).toFixed(0)}°)`;
+        if (pose) {
+          document.getElementById("demo-cmd-chip").textContent = `Comando: ${pose.activeLabel}`;
+        }
+      }
+    });
+
+    document.querySelectorAll("[data-cmd]").forEach(btn => {
+      btn.addEventListener("click", () => motion.applyCommand(btn.getAttribute("data-cmd")));
+    });
+    document.querySelectorAll("[data-cam]").forEach(btn => {
+      btn.addEventListener("click", () => viewer.setCameraPreset(btn.getAttribute("data-cam")));
+    });
+    document.getElementById("demo-stop").addEventListener("click", () => motion.stop("STOP manual"));
+    document.getElementById("demo-reset-view").addEventListener("click", () => viewer.resetView());
+    document.getElementById("demo-reset-pose").addEventListener("click", () => { motion.resetPose(); viewer.resetView(); });
+    document.getElementById("demo-fullscreen").addEventListener("click", () => viewer.toggleFullscreen(document.getElementById("demo-stage-wrap")));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") motion.stop("STOP (Esc)"); });
+  </script>
+</body>
+</html>

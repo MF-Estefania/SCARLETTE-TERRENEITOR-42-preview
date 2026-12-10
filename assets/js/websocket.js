@@ -172,6 +172,7 @@ window.SCARLETTE_WS = (() => {
         intentos = 0;
         indicadorWebSocket("Conectado", true);
         registrarEvento("conexión", "WebSocket conectado con AWS.");
+        document.dispatchEvent(new CustomEvent("scarlette:ws-estado", { detail: { conectado: true } }));
       });
 
       conexion.addEventListener("message", evento => {
@@ -193,6 +194,7 @@ window.SCARLETTE_WS = (() => {
         socket = null;
         indicadorWebSocket("Desconectado");
         registrarEvento("conexión", "WebSocket desconectado.");
+        document.dispatchEvent(new CustomEvent("scarlette:ws-estado", { detail: { conectado: false, motivo: "WebSocket cerrado" } }));
 
         programarReconexion();
       });
@@ -200,6 +202,7 @@ window.SCARLETTE_WS = (() => {
       conexion.addEventListener("error", () => {
         if (socket !== conexion) return;
         indicadorWebSocket("Error de conexión");
+        document.dispatchEvent(new CustomEvent("scarlette:ws-estado", { detail: { conectado: false, motivo: "Error de transporte WSS" } }));
       });
 
     } catch (error) {

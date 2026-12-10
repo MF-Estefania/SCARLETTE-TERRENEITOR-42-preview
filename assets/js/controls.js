@@ -54,6 +54,7 @@ window.SCARLETTE_CONTROLS = (() => {
           mapaCodigoAId[String(c.codigo).trim().toUpperCase()] = Number(c.id_comando);
         }
       });
+      document.dispatchEvent(new CustomEvent("scarlette:catalogo-cargado", { detail: { comandos: comandosVehiculo } }));
       return comandosVehiculo;
     } catch (e) {
       console.warn("SCARLETTE: no se pudieron cargar los comandos del vehículo:", e);
@@ -79,6 +80,8 @@ window.SCARLETTE_CONTROLS = (() => {
   // Solo una petici?n de movimiento en vuelo; se conserva la intenci?n m?s reciente.
   function ejecutarMovimiento(idComando) {
     if (!controlesActivos || paradaFallida || window.SCARLETTE_CONFIG?.ADMIN_CONTROL_BLOQUEADO) return;
+    const puente = window.SCARLETTE_TWIN_BRIDGE?.handleControlCommand?.(idComando);
+    if (puente?.handled) return;
     movimientoPendiente = idComando === comandoEnCurso && !paradasPendientes ? null : idComando;
     return procesarMovimiento();
   }
@@ -113,6 +116,8 @@ window.SCARLETTE_CONTROLS = (() => {
     const idVehiculo = obtenerIdVehiculo();
     if (!controlesActivos || !idVehiculo || window.SCARLETTE_CONFIG?.ADMIN_CONTROL_BLOQUEADO) return;
     reiniciarJoystick();
+    const puenteStop = window.SCARLETTE_TWIN_BRIDGE?.handleControlStop?.();
+    if (puenteStop?.handled) return;
     movimientoPendiente = null;
     paradasPendientes += 1;
     const anterior = movimientoEnCurso;

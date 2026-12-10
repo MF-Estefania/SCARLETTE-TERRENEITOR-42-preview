@@ -127,3 +127,18 @@ El frontend no almacena secretos ni accede directamente a RDS. En AWS EC2 el bac
 - **Conexión física del microcontrolador:** el indicador `WebSocket` del navegador refleja únicamente la sesión navegador ↔ servidor AWS, no confirma por sí solo que el ESP8266 esté energizado.
 - **Indicador `Control/Luces`:** es una estimación local sincronizable de 3 pulsaciones (1.ª enciende control y luces; siguientes alternan luces con control activo) sin sensor físico de retorno.
 - **Exhibición con 1 unidad física:** cuando no existe un segundo ESP8266 conectado directamente en `/ws/vehiculos/2`, el backend cuenta con un puente de demostración que reenvía los comandos físicos de exhibición al ESP8266 conectado en `#1` sin mezclar historiales ni sesiones web.
+
+---
+
+## 8. Práctica 5.4 — Gemelo Digital 3D Articulado (OpenSCAD + Three.js + WSS)
+
+Integrado en la rama `practica-5-4-gemelo-digital` conservando intactas las 21 APIs en AWS EC2, el esquema de RDS MySQL y el sistema RBAC:
+
+- **Modelo CAD paramétrico en OpenSCAD (`models/openscad/`):** `params.scad`, `terreneitor_parts.scad` y `terreneitor_full_preview.scad` modelan las dimensiones y detalles reales del **Terreneitor 4WD Rosa** (`300 mm × 180 mm × 80–106 mm`, 4 ruedas Mecanum de `80 mm` con 8 rodillos rosas a `±45°`, 2 articulaciones acanaladas para `H · ENDEREZAR / JOROBAR`, núcleos y tiras LED para `E · LUCES`).
+- **Compilación OpenSCAD → GLB articulado:** `python scripts/build_terreneitor_glb.py` compila las 11 piezas en `assets/models/terreneitor.glb` (`954.7 KB`) con materiales PBR, escala en metros y pivotes reales (`terreneitor_root`, `chassis_hull`, `front_hinge_pivot`, `rear_hinge_pivot`, `wheel_*_pivot`) y genera 7 vistas de validación en `docs/renders/`.
+- **Módulos Three.js y sincronización (`assets/js/twin/`):**
+  - `twin-motion.js`: cinemática Mecanum pura + articulación cerrada `H` (`y = 0`) para los 13 comandos (`B..N`) + `STOP`.
+  - `twin-sync.js`: arbitraje exclusivo de 4 modalidades (`Joystick 4.1`, `Gestos 5.1`, `Giroscopio 5.2`, `Voz IA 5.3` con confirmación obligatoria), `DEMO` local predeterminado, `REAL` desarmado por defecto sincronizado únicamente por eventos WSS válidos (filtrado, deduplicación, descarte de obsoletos, pose estimada sin sensores y desarme sin replay al perder WSS).
+  - `twin-model.js`: visor Three.js + `GLTFLoader` + `OrbitControls`, cámara 360°, presets, pantalla completa, FPS y latencia WSS→3D.
+  - `modalities-hub.js` y `twin-integration.js`: integración en **`CONTROL`** y segundo visor 3D sincronizado en solo-lectura dentro de **`MONITOREO`**.
+- **Visor DEMO y pruebas unitarias:** `gemelo-demo.html`, `tests/twin-test-runner.html` (`7/7 APROBADAS`) y tabla dimensional detallada en `docs/GEMELO_DIGITAL_5_4.md`.
