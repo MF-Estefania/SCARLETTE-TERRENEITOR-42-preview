@@ -141,8 +141,10 @@ document.addEventListener("scarlette:sesion-verificada", evento => {
     const vId = window.SCARLETTE_CONFIG?.VEHICLE_ID || 1;
     const lbl = document.getElementById("history-unit-label");
     if (lbl) lbl.textContent = `Unidad #${vId}`;
-    if (event.detail?.panel === "monitoring" || event.detail?.vehiculoId) {
-      visited = false;
+    if (event.detail?.panel === "monitoring") {
+      visited = true;
+      void load();
+    } else if (event.detail?.vehiculoId && visited) {
       void load();
     }
   });

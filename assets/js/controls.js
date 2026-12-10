@@ -100,7 +100,9 @@ window.SCARLETTE_CONTROLS = (() => {
     comandoEnCurso = idComandoLogico;
     if (idComandoLogico === COMANDOS.luces) window.SCARLETTE_LIGHTS?.observeRequest?.(peticion);
     try {
-      return await peticion;
+      const resultado = await peticion;
+      window.SCARLETTE_TWIN_BRIDGE?.notifyControlHttpAccepted?.(idComandoLogico, idComandoReal);
+      return resultado;
     } catch (error) {
       console.error("SCARLETTE: error de movimiento", error);
       // Un timeout no demuestra que el veh?culo est? detenido.
@@ -379,6 +381,9 @@ window.SCARLETTE_CONTROLS = (() => {
       return;
     }
 
+    const puenteDemo = window.SCARLETTE_TWIN_BRIDGE?.handleDemoAction?.("start", idDemo);
+    if (puenteDemo?.handled) return;
+
     demoEnCurso = true;
 
     try {
@@ -397,6 +402,9 @@ window.SCARLETTE_CONTROLS = (() => {
   async function cancelarDemo() {
     const idVehiculo = obtenerIdVehiculo();
     if (!controlesActivos || !idVehiculo || window.SCARLETTE_CONFIG?.ADMIN_CONTROL_BLOQUEADO) return;
+
+    const puenteCancel = window.SCARLETTE_TWIN_BRIDGE?.handleDemoAction?.("cancel");
+    if (puenteCancel?.handled) return;
 
     try {
       await api.solicitar(

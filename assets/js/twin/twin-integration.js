@@ -4,9 +4,9 @@
 // y monta un visor 3D sincronizado en tiempo real dentro de MONITOREO.
 
 import { TwinMotionEngine } from "./twin-motion.js";
-import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js";
+import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-5";
 import { TwinModelViewer } from "./twin-model.js?v=54-3";
-import { ModalitiesHub } from "./modalities-hub.js";
+import { ModalitiesHub } from "./modalities-hub.js?v=54-4";
 
 const BASE_ID_TO_CODE = Object.freeze({
   1: "B",
@@ -106,12 +106,16 @@ function initTwinSystem() {
     motionEngine: controlMotion,
     vehicleId: Number(window.SCARLETTE_CONFIG?.VEHICLE_ID) || 1,
     readOnly: false,
-    onSendRemoteCommand: async (realCmd, modality) => {
+    onSendRemoteCommand: async (realCmd, modality, durationMs = null) => {
       const api = window.SCARLETTE_API;
       const vId = Number(window.SCARLETTE_CONFIG?.VEHICLE_ID) || controlSync.vehicleId;
+      const payload = { id_comando: realCmd.id_comando, origen: `scarlette_${modality}` };
+      if (durationMs && Number.isFinite(Number(durationMs))) {
+        payload.duracion_ms = Math.max(100, Math.min(12000, Math.round(Number(durationMs))));
+      }
       return api.solicitar(`/vehiculos/${vId}/movimientos`, {
         method: "POST",
-        body: JSON.stringify({ id_comando: realCmd.id_comando, origen: `scarlette_${modality}` })
+        body: JSON.stringify(payload)
       });
     },
     onSendRemoteStop: async () => {
@@ -153,12 +157,22 @@ function initTwinSystem() {
     demoCard.appendChild(traceWrapper.firstElementChild);
   }
 
+  function pulseArmRealButton() {
+    const btnArm = document.getElementById("ctrl-twin-arm-real");
+    if (!btnArm) return;
+    btnArm.classList.remove("twin-btn-pulse");
+    void btnArm.offsetWidth;
+    btnArm.classList.add("twin-btn-pulse");
+    setTimeout(() => btnArm.classList.remove("twin-btn-pulse"), 1400);
+  }
+
   const modalitiesHub = new ModalitiesHub({
     mountEl: hubMount,
     syncController: controlSync,
     joystickEl,
     joystickInfoEl,
-    getAuthToken: () => window.SCARLETTE_AUTH?.obtenerToken?.() || sessionStorage.getItem("scarlette_token") || null,
+    getAuthToken: () => window.SCARLETTE_API?.obtenerToken?.() || sessionStorage.getItem("scarlette_access_token") || null,
+    onNeedArmReal: pulseArmRealButton,
     onLog: (_lvl, msg) => {
       const el = document.getElementById("ctrl-twin-log-line");
       if (el) el.textContent = `[${new Date().toLocaleTimeString("es-MX")}] ${msg}`;
@@ -278,33 +292,51 @@ function initTwinSystem() {
   }
   enableDemoButtonsWhenPreview();
 
-  // Enlazar botones en vista previa sin sesión para modo DEMO
-  document.querySelector(".joystick .up")?.addEventListener("click", () => {
-    if (controlSync.mode === TWIN_MODES.DEMO) void controlSync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, "B");
-  });
-  document.querySelector(".joystick .down")?.addEventListener("click", () => {
-    if (controlSync.mode === TWIN_MODES.DEMO) void controlSync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, "C");
-  });
-  document.querySelector(".joystick .left")?.addEventListener("click", () => {
-    if (controlSync.mode === TWIN_MODES.DEMO) void controlSync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, "M");
-  });
-  document.querySelector(".joystick .right")?.addEventListener("click", () => {
-    if (controlSync.mode === TWIN_MODES.DEMO) void controlSync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, "N");
-  });
+  function logControl(msg) {
+    const el = document.getElementById("ctrl-twin-log-line");
+    if (el) el.textContent = `[${new Date().toLocaleTimeString("es-MX")}] ${msg}`;
+  }
+
+  function ensureJoystickModalityForButton(code) {
+    if (controlSync.modality === CONTROL_MODALITIES.JOYSTICK) return;
+    modalitiesHub.stopAllActiveInputs();
+    controlSync.modality = CONTROL_MODALITIES.JOYSTICK;
+    modalitiesHub.selectModalityUI(CONTROL_MODALITIES.JOYSTICK);
+    logControl(`Modalidad cambiada a JOYSTICK para ejecutar ${code}.`);
+  }
+
+  function resolveCodeFromRealId(idComandoReal) {
+    const numId = Number(idComandoReal);
+    for (const [code, item] of controlSync.catalogByCode.entries()) {
+      if (Number(item.id_comando) === numId) return code;
+    }
+    return BASE_ID_TO_CODE[numId] || null;
+  }
+
+  // Enlazar botones SOLO en vista previa sin sesión para modo DEMO (evita doble disparo cuando controls.js está activo)
+  const previewDispatch = code => {
+    if (window.SCARLETTE_USUARIO || controlSync.mode !== TWIN_MODES.DEMO) return;
+    ensureJoystickModalityForButton(code);
+    void controlSync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, code);
+  };
+  document.querySelector(".joystick .up")?.addEventListener("click", () => previewDispatch("B"));
+  document.querySelector(".joystick .down")?.addEventListener("click", () => previewDispatch("C"));
+  document.querySelector(".joystick .left")?.addEventListener("click", () => previewDispatch("M"));
+  document.querySelector(".joystick .right")?.addEventListener("click", () => previewDispatch("N"));
   document.querySelectorAll(".movement[data-command]").forEach(btn => {
     btn.addEventListener("click", () => {
-      if (controlSync.mode !== TWIN_MODES.DEMO) return;
       const baseId = Number(btn.getAttribute("data-command"));
       const code = BASE_ID_TO_CODE[baseId];
-      if (code) void controlSync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, code);
+      if (code) previewDispatch(code);
     });
   });
   document.querySelector(".emergency-stop")?.addEventListener("click", () => {
+    if (window.SCARLETTE_USUARIO) return; // Con sesión, SCARLETTE_CONTROLS.detenerVehiculo + handleControlStop gestiona STOP una sola vez
     modalitiesHub.stopAllActiveInputs();
     void controlSync.triggerPriorityStop("Botón DETENER de CONTROL");
   });
 
-  // 6. Puente con SCARLETTE_CONTROLS para interceptar DEMO y bloquear REAL desarmado
+  // 6. Puente con SCARLETTE_CONTROLS y panel-navigation para DEMO / REAL / Movimientos adicionales / Personalizado
   window.SCARLETTE_TWIN_BRIDGE = {
     getSync: () => controlSync,
     getMotion: () => controlMotion,
@@ -312,29 +344,89 @@ function initTwinSystem() {
       const code = BASE_ID_TO_CODE[idComandoLogico];
       if (!code) return { handled: false };
 
+      ensureJoystickModalityForButton(code);
+
       if (controlSync.mode === TWIN_MODES.DEMO) {
         void controlSync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, code);
         return { handled: true }; // No envía REST físico en DEMO
       }
       if (!controlSync.realArmed) {
-        const el = document.getElementById("ctrl-twin-log-line");
-        if (el) el.textContent = "[BLOQUEADO] Modo REAL desarmado. Pulsa 'Habilitar REAL' antes de enviar comandos físicos.";
-        return { handled: true };
-      }
-      if (controlSync.modality !== CONTROL_MODALITIES.JOYSTICK) {
-        const el = document.getElementById("ctrl-twin-log-line");
-        if (el) el.textContent = `[BLOQUEADO] Cambia a modalidad Joystick (activa: ${controlSync.modality}).`;
+        logControl("[BLOQUEADO] Modo REAL desarmado. Pulsa 'Habilitar REAL' antes de enviar comandos físicos.");
+        pulseArmRealButton();
         return { handled: true };
       }
       controlSync.requestedState = `${code} (joystick)`;
       updateControlUI(controlSync.getState());
-      return { handled: false }; // Permite que SCARLETTE_CONTROLS envíe REST real
+      return { handled: false }; // Permite que SCARLETTE_CONTROLS envíe REST real al ESP8266
+    },
+    notifyControlHttpAccepted(idComandoLogico, idComandoReal) {
+      const code = BASE_ID_TO_CODE[idComandoLogico] || resolveCodeFromRealId(idComandoReal) || String(idComandoReal);
+      controlSync.acceptedState = `HTTP aceptado (${code} · #${idComandoReal})`;
+      logControl(`[REAL · joystick] HTTP aceptado para ${code} (#${idComandoReal}). Esperando evento WSS...`);
+      updateControlUI(controlSync.getState());
     },
     handleControlStop() {
+      modalitiesHub.stopAllActiveInputs();
       controlMotion.stop("DETENER (CONTROL)");
+      controlSync.requestedState = "STOP";
       if (controlSync.mode === TWIN_MODES.DEMO) {
+        controlSync.acceptedState = "STOP local";
+        controlSync.reportedState = "Detenido (DEMO)";
+        logControl("[DEMO] Botón DETENER ejecutado localmente.");
+        updateControlUI(controlSync.getState());
         return { handled: true };
       }
+      controlSync.acceptedState = "STOP enviado a AWS";
+      updateControlUI(controlSync.getState());
+      return { handled: false }; // Permite que SCARLETTE_CONTROLS envíe POST /detener una sola vez
+    },
+    handleDemoAction(action, idDemo = null) {
+      if (action === "cancel") {
+        modalitiesHub.stopAllActiveInputs();
+        controlMotion.stop("Cancelar DEMO");
+        if (controlSync.mode === TWIN_MODES.DEMO) {
+          logControl("[DEMO] Simulación detenida localmente.");
+          updateControlUI(controlSync.getState());
+          return { handled: true };
+        }
+        // En modo REAL, cancelar DEMO siempre se permite por seguridad (armado o desarmado)
+        return { handled: false };
+      }
+      if (action === "start") {
+        if (controlSync.mode === TWIN_MODES.DEMO) {
+          logControl("[DEMO] Cambia a REAL y pulsa 'Habilitar REAL' para ejecutar secuencias DEMO de RDS en el vehículo.");
+          alert("Estás en modo DEMO local (sin tráfico físico). Cambia a REAL y pulsa 'Habilitar REAL' en el Gemelo 3D para ejecutar una secuencia DEMO en AWS/vehículo.");
+          return { handled: true };
+        }
+        if (!controlSync.realArmed) {
+          logControl("[BLOQUEADO] Modo REAL desarmado. Pulsa 'Habilitar REAL' antes de iniciar una DEMO física.");
+          pulseArmRealButton();
+          return { handled: true };
+        }
+        ensureJoystickModalityForButton(`DEMO #${idDemo}`);
+        controlSync.requestedState = `DEMO #${idDemo}`;
+        updateControlUI(controlSync.getState());
+        return { handled: false };
+      }
+      return { handled: false };
+    },
+    handleCustomCommand(idComandoReal, duracionMs) {
+      const code = resolveCodeFromRealId(idComandoReal);
+      if (controlSync.mode === TWIN_MODES.DEMO) {
+        const simCode = code || "B";
+        ensureJoystickModalityForButton(simCode);
+        void controlSync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, simCode, { durationMs: duracionMs });
+        return { handled: true, simulated: true, code: simCode };
+      }
+      if (!controlSync.realArmed) {
+        const message = "Modo REAL desarmado: pulsa 'Habilitar REAL' arriba en el Gemelo 3D.";
+        logControl(`[BLOQUEADO] ${message}`);
+        pulseArmRealButton();
+        return { handled: true, blocked: true, message };
+      }
+      ensureJoystickModalityForButton(code || `#${idComandoReal}`);
+      controlSync.requestedState = `${code || `#${idComandoReal}`} (${duracionMs} ms)`;
+      updateControlUI(controlSync.getState());
       return { handled: false };
     }
   };
@@ -451,6 +543,18 @@ function initTwinSystem() {
     }
   });
 
+  document.addEventListener("scarlette:panel-cambiado", evt => {
+    const nextId = Number(evt.detail?.vehiculoId);
+    if (nextId > 0) {
+      controlSync.setVehicleId(nextId);
+      monSync?.setVehicleId(nextId);
+    }
+    if (evt.detail?.panel === "monitoring") {
+      ensureMonitoringTwin();
+      setTimeout(() => monViewer?.resize(), 60);
+    }
+  });
+
   document.addEventListener("scarlette:ws-estado", evt => {
     const connected = Boolean(evt.detail?.conectado);
     const motivo = evt.detail?.motivo || "Desconexión WSS";
@@ -489,8 +593,49 @@ function initTwinSystem() {
     }
   });
 
-  // Intentar montar MONITOREO si ya existía en el DOM
+  // Sincronización inicial por si este módulo ES terminó de cargar después de los eventos de sesión/WSS
+  function syncExistingRuntimeState() {
+    const hasSession = Boolean(window.SCARLETTE_USUARIO || window.SCARLETTE_API?.obtenerToken?.());
+    const wsOpen = Boolean(window.SCARLETTE_WS?.estaConectado?.());
+    if (hasSession || wsOpen) {
+      controlSync.updateConnectivity({
+        authenticated: hasSession,
+        apiReady: hasSession || wsOpen,
+        wsConnected: wsOpen
+      });
+      monSync?.updateConnectivity({
+        authenticated: hasSession,
+        apiReady: hasSession || wsOpen,
+        wsConnected: wsOpen
+      });
+    }
+    const existingCmds = window.SCARLETTE_CONTROLS?.obtenerComandos?.();
+    if (Array.isArray(existingCmds) && existingCmds.length > 0) {
+      controlSync.updateCatalog(existingCmds);
+    }
+    const currentVehicle = Number(window.SCARLETTE_CONFIG?.VEHICLE_ID);
+    if (currentVehicle > 0 && currentVehicle !== controlSync.vehicleId) {
+      controlSync.setVehicleId(currentVehicle);
+      monSync?.setVehicleId(currentVehicle);
+    }
+  }
+
+  // Observar creación dinámica de #user-monitoring-panel si aún no existe en el DOM
+  const appShell = document.querySelector(".app-shell");
+  if (appShell && !document.getElementById("user-monitoring-panel")) {
+    const shellObserver = new MutationObserver(() => {
+      if (document.getElementById("user-monitoring-panel")) {
+        ensureMonitoringTwin();
+        syncExistingRuntimeState();
+        shellObserver.disconnect();
+      }
+    });
+    shellObserver.observe(appShell, { childList: true });
+  }
+
+  // Intentar montar MONITOREO y sincronizar estado vivo si ya existía en el DOM
   ensureMonitoringTwin();
+  syncExistingRuntimeState();
   updateControlUI(controlSync.getState());
 }
 

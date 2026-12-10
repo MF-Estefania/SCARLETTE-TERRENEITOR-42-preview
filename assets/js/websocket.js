@@ -275,6 +275,7 @@ window.SCARLETTE_WS = (() => {
     iniciar,
     detener,
     reconectar,
-    registrarEvento
+    registrarEvento,
+    estaConectado: () => Boolean(socket && socket.readyState === WebSocket.OPEN)
   });
 })();

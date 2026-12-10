@@ -174,11 +174,15 @@ export async function runAllTwinTests() {
 
   await test("6. Selección exclusiva de 4 modalidades con STOP al cambiar y confirmación obligatoria de voz", async () => {
     let stopCalls = 0;
+    let lastDuration = null;
     const m = new TwinMotionEngine();
     const sync = new TwinSyncController({
       motionEngine: m,
       vehicleId: 1,
-      onSendRemoteCommand: async () => ({ status: 201 }),
+      onSendRemoteCommand: async (_cmd, _mod, dur) => {
+        lastDuration = dur;
+        return { status: 201 };
+      },
       onSendRemoteStop: async () => {
         stopCalls += 1;
         return { status: 200 };
@@ -200,6 +204,10 @@ export async function runAllTwinTests() {
       voiceBlocked = true;
     }
     assert(voiceBlocked, "La modalidad de voz debe exigir confirmación explícita");
+
+    // Voz con confirmación explícita debe enviar el comando con su durationMs
+    await sync.dispatchFromModality(CONTROL_MODALITIES.VOICE, "N", { durationMs: 950, confirmedByUser: true });
+    assert(lastDuration === 950, "La confirmación de voz debe propagar durationMs al adaptador REST");
 
     // Modalidad inactiva (joystick) no puede disparar mientras VOICE está activa
     const ignored = await sync.dispatchFromModality(CONTROL_MODALITIES.JOYSTICK, "B");

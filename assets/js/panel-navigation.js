@@ -933,6 +933,43 @@ function configurarControlesAvanzados(layout, shell) {
     if (duracionMs < 100) duracionMs = 100;
     if (duracionMs > 12000) duracionMs = 12000;
 
+    const puenteCustom = window.SCARLETTE_TWIN_BRIDGE?.handleCustomCommand?.(idComando, duracionMs);
+    if (puenteCustom?.handled) {
+      if (puenteCustom.blocked) {
+        statusLbl.style.color = "#ffbe5c";
+        statusLbl.textContent = puenteCustom.message || "Habilita modo REAL antes de enviar al vehículo.";
+        return;
+      }
+      if (puenteCustom.simulated) {
+        ejecutandoCustom = true;
+        btnEjecutar.disabled = true;
+        btnEjecutar.textContent = `Simulando (${(duracionMs / 1000).toFixed(2)}s)...`;
+        statusLbl.style.color = "#9be0ff";
+        statusLbl.textContent = `DEMO local: ${puenteCustom.code} (${duracionMs} ms, sin tráfico físico).`;
+        progBox.style.display = "block";
+        progBar.style.width = "0%";
+        const inicioSim = Date.now();
+        const simTimer = setInterval(() => {
+          const pct = Math.min(100, ((Date.now() - inicioSim) / duracionMs) * 100);
+          progBar.style.width = `${pct}%`;
+          if (pct >= 100) clearInterval(simTimer);
+        }, 30);
+        await new Promise(res => setTimeout(res, duracionMs));
+        clearInterval(simTimer);
+        progBar.style.width = "100%";
+        statusLbl.style.color = "#39e6a3";
+        statusLbl.textContent = `Simulación completada (${puenteCustom.code} · ${duracionMs} ms).`;
+        ejecutandoCustom = false;
+        btnEjecutar.disabled = false;
+        btnEjecutar.textContent = "▶ Ejecutar Movimiento";
+        setTimeout(() => {
+          progBox.style.display = "none";
+          progBar.style.width = "0%";
+        }, 1800);
+        return;
+      }
+    }
+
     ejecutandoCustom = true;
     btnEjecutar.disabled = true;
     btnEjecutar.textContent = `⏳ Ejecutando (${(duracionMs / 1000).toFixed(2)}s)...`;

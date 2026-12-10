@@ -230,7 +230,7 @@ export class TwinSyncController {
     }
 
     this.#emit();
-    const httpRes = await this.onSendRemoteCommand(realCmd, modality);
+    const httpRes = await this.onSendRemoteCommand(realCmd, modality, durationMs);
     this.acceptedState = `HTTP aceptado (${code} · #${realCmd.id_comando})`;
     this.onLog(
       "ok",
@@ -368,6 +368,10 @@ export class TwinSyncController {
 
   handleWsDisconnect(reason = "Conexión WSS perdida") {
     this.wsConnected = false;
+    if (!this.readOnly && this.mode === TWIN_MODES.DEMO) {
+      this.#emit();
+      return;
+    }
     this.motion?.markPoseUnknown(reason);
     if (!this.readOnly && this.mode === TWIN_MODES.REAL) {
       this.disarmReal(reason, { sendStop: this.apiReady && this.authenticated });
