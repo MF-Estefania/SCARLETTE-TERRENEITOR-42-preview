@@ -5,7 +5,7 @@
 
 import { TwinMotionEngine } from "./twin-motion.js";
 import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js";
-import { TwinModelViewer } from "./twin-model.js";
+import { TwinModelViewer } from "./twin-model.js?v=54-3";
 import { ModalitiesHub } from "./modalities-hub.js";
 
 const BASE_ID_TO_CODE = Object.freeze({

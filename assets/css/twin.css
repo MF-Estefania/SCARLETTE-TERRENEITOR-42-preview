@@ -1,6 +1,10 @@
 /* Estilos del Gemelo Digital 3D y Hub Multimodal (Práctica 5.4 — SCARLETTE)
    Mantiene 100% la estética oscura neón de SCARLETTE y elimina desbordamiento vertical en CONTROL y MONITOREO. */
 
+[hidden] {
+  display: none !important;
+}
+
 .twin-shell {
   display: flex;
   flex-direction: column;
@@ -135,7 +139,7 @@
 }
 
 .twin-stage-wrap.is-control {
-  height: 220px;
+  height: 192px;
 }
 
 .twin-stage-wrap.is-monitoring {
@@ -382,35 +386,50 @@
 
 /* Ajuste compacto de CONTROL en escritorio para evitar desbordamiento vertical */
 @media (min-width: 1200px) {
+  .panel-page.user-navigation .control-layout {
+    --bs-gutter-y: 0.5rem;
+  }
+
   .panel-page.user-navigation .center-column {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+  }
+
+  .panel-page.user-navigation .twin-shell {
+    gap: 5px;
+    padding: 8px 10px !important;
   }
 
   .panel-page.user-navigation .additional-card {
-    padding: 10px 12px !important;
+    padding: 8px 10px !important;
   }
 
   .panel-page.user-navigation .additional-card .card-heading {
-    margin-bottom: 6px !important;
-    padding-bottom: 6px !important;
-    font-size: 0.92rem !important;
+    margin-bottom: 5px !important;
+    padding-bottom: 5px !important;
+    font-size: 0.88rem !important;
   }
 
   .panel-page.user-navigation .additional-card .movement-grid {
-    gap: 6px !important;
+    gap: 5px !important;
   }
 
   .panel-page.user-navigation .additional-card .movement {
-    min-height: 54px !important;
-    padding: 6px 4px !important;
+    min-height: 46px !important;
+    padding: 4px 4px !important;
+    font-size: 0.75rem !important;
   }
 
   .panel-page.user-navigation .lights-estimation,
   .panel-page.user-navigation .lights-estimation-status {
-    margin-top: 4px !important;
-    font-size: 0.7rem !important;
+    margin-top: 3px !important;
+    font-size: 0.68rem !important;
+  }
+
+  .panel-page.user-navigation .stop-band {
+    margin-top: 8px !important;
+    padding-top: 4px !important;
   }
 
   .panel-page.user-navigation .demo-card {
@@ -420,9 +439,9 @@
   }
 }
 
-/* Ajuste balanceado de MONITOREO en 2 columnas exactas (0 scroll vertical en escritorio) */
+/* Ajuste balanceado de MONITOREO en 2 columnas exactas (solo cuando NO está hidden!) */
 @media (min-width: 992px) {
-  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) {
     display: grid !important;
     grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr) !important;
     grid-template-rows: auto 1fr !important;
@@ -431,25 +450,25 @@
     align-items: stretch !important;
   }
 
-  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout .last-movement {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement {
     grid-column: 1 !important;
     grid-row: 1 !important;
     margin-bottom: 0 !important;
     padding: 12px 14px !important;
   }
 
-  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout .last-movement-fields {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement-fields {
     margin: 8px 0 6px !important;
     gap: 10px !important;
   }
 
-  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout #mon-twin-shell {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) #mon-twin-shell {
     grid-column: 1 !important;
     grid-row: 2 !important;
     margin-bottom: 0 !important;
   }
 
-  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout .movement-history {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .movement-history {
     grid-column: 2 !important;
     grid-row: 1 / span 2 !important;
     display: flex !important;
@@ -457,7 +476,7 @@
     margin: 0 !important;
   }
 
-  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout .history-table-scroll {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table-scroll {
     flex: 1 1 auto !important;
     max-height: none !important;
     overflow-x: auto !important;
@@ -465,7 +484,7 @@
 }
 
 @media (max-width: 991.98px) {
-  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout {
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) {
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;

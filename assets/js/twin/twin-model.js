@@ -34,7 +34,8 @@ export class TwinModelViewer {
 
     this.nodes = {};
     this.ledStripMaterials = [];
-    this.ledCoreMaterials = [];
+    this.ledGreenMaterials = [];
+    this.ledRedMaterials = [];
     this.underglowGreen = null;
     this.underglowRed = null;
     this.underglowWhite = null;
@@ -169,7 +170,8 @@ export class TwinModelViewer {
         if (this.disposed) return;
         const root = gltf.scene;
         this.ledStripMaterials = [];
-        this.ledCoreMaterials = [];
+        this.ledGreenMaterials = [];
+        this.ledRedMaterials = [];
 
         root.traverse(obj => {
           if (obj.name) {
@@ -178,16 +180,16 @@ export class TwinModelViewer {
           if (obj.isMesh) {
             obj.castShadow = true;
             obj.receiveShadow = true;
-            // Clonar materiales LED para controlar emisivo independientemente en cada visor
+            // Clonar materiales LED para alternar fielmente entre cristal ahumado oscuro (OFF) y verde/rojo/blanco (ON)
             if (obj.material?.name === "led_strip_mat") {
               obj.material = obj.material.clone();
               this.ledStripMaterials.push(obj.material);
-            } else if (
-              obj.material?.name === "led_wheel_green_mat" ||
-              obj.material?.name === "led_wheel_red_mat"
-            ) {
+            } else if (obj.material?.name === "led_wheel_green_mat") {
               obj.material = obj.material.clone();
-              this.ledCoreMaterials.push(obj.material);
+              this.ledGreenMaterials.push(obj.material);
+            } else if (obj.material?.name === "led_wheel_red_mat") {
+              obj.material = obj.material.clone();
+              this.ledRedMaterials.push(obj.material);
             }
           }
         });
@@ -333,16 +335,53 @@ export class TwinModelViewer {
     if (this.nodes.wheel_rl_pivot) this.nodes.wheel_rl_pivot.rotation.x = pose.wheelAngles.rl;
     if (this.nodes.wheel_rr_pivot) this.nodes.wheel_rr_pivot.rotation.x = pose.wheelAngles.rr;
 
-    // Luces LED fieles al Terreneitor físico: blanco en centro, verde y rojo en ruedas
+    // Luces LED fieles al Terreneitor físico:
+    // - ON: centro blanco brillante + llantas verde y rojo con reflejo en suelo
+    // - OFF: ranura central negra ahumada + rines cristal ahumado gris oscuro (sin verde ni rojo)
     const pulseBoost = pose.musicActive ? 0.65 + 0.85 * pose.musicPulse : 1.0;
-    const stripIntensity = pose.lightsOn ? 1.35 * pulseBoost : 0.04;
-    const coreIntensity = pose.lightsOn ? 1.45 * pulseBoost : 0.05;
 
     for (const mat of this.ledStripMaterials) {
-      mat.emissiveIntensity = stripIntensity;
+      if (pose.lightsOn) {
+        mat.color.setHex(0xffffff);
+        mat.emissive.setHex(0xfff8fc);
+        mat.emissiveIntensity = 1.35 * pulseBoost;
+        mat.roughness = 0.15;
+      } else {
+        mat.color.setHex(0x161219);
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+        mat.roughness = 0.35;
+      }
     }
-    for (const mat of this.ledCoreMaterials) {
-      mat.emissiveIntensity = coreIntensity;
+    for (const mat of this.ledGreenMaterials) {
+      if (pose.lightsOn) {
+        mat.color.setHex(0x1eff52);
+        mat.emissive.setHex(0x18ff4a);
+        mat.emissiveIntensity = 1.45 * pulseBoost;
+        mat.metalness = 0.12;
+        mat.roughness = 0.18;
+      } else {
+        mat.color.setHex(0x3a3e48);
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+        mat.metalness = 0.55;
+        mat.roughness = 0.24;
+      }
+    }
+    for (const mat of this.ledRedMaterials) {
+      if (pose.lightsOn) {
+        mat.color.setHex(0xff2230);
+        mat.emissive.setHex(0xff1e2d);
+        mat.emissiveIntensity = 1.45 * pulseBoost;
+        mat.metalness = 0.12;
+        mat.roughness = 0.18;
+      } else {
+        mat.color.setHex(0x3a3e48);
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+        mat.metalness = 0.55;
+        mat.roughness = 0.24;
+      }
     }
 
     const cosY = Math.cos(pose.yaw);
