@@ -343,7 +343,7 @@
 .vision-video-wrap {
   position: relative;
   width: 100%;
-  height: 92px;
+  height: 100px;
   border-radius: 8px;
   overflow: hidden;
   background: #090510;
@@ -357,46 +357,96 @@
   transform: scaleX(-1);
 }
 
+.vision-overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .gesture-legend-card,
 .voice-examples-card {
   background: rgba(11, 7, 17, 0.85);
   border: 1px solid rgba(255, 77, 166, 0.28);
   border-radius: 8px;
-  padding: 6px 8px;
+  padding: 5px 7px;
   display: flex;
   flex-direction: column;
+  gap: 3px;
+}
+
+.gesture-legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 4px;
 }
 
 .gesture-legend-title {
-  font-size: 0.66rem;
+  font-size: 0.63rem;
   font-weight: 800;
   color: #ff8bc8;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+}
+
+.gesture-legend-hint {
+  font-size: 0.58rem;
+  color: #bba9c7;
+}
+
+.legend-scroll-box {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 45, 141, 0.45) transparent;
+}
+
+.legend-scroll-box.is-vision {
+  max-height: 225px;
+}
+
+.legend-scroll-box.is-sensors {
+  max-height: 196px;
 }
 
 .gesture-legend-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.67rem;
+  font-size: 0.63rem;
   color: #efe2f7;
+}
+
+.gesture-legend-table thead th {
+  position: sticky;
+  top: 0;
+  background: #100819;
+  z-index: 1;
 }
 
 .gesture-legend-table th {
   text-align: left;
-  font-size: 0.59rem;
+  font-size: 0.56rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #bba9c7;
-  padding: 2px 4px 3px;
+  padding: 2px 3px 3px;
   border-bottom: 1px solid rgba(255, 77, 166, 0.22);
 }
 
 .gesture-legend-table td {
-  padding: 2.5px 4px;
+  padding: 2px 3px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   line-height: 1.15;
+}
+
+.gesture-legend-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.gesture-legend-table tbody tr:hover {
+  background: rgba(255, 45, 141, 0.14);
 }
 
 .gesture-legend-table tbody tr:last-child td {
@@ -404,16 +454,40 @@
 }
 
 .gesture-legend-table tbody tr.is-active {
-  background: rgba(255, 45, 141, 0.22);
+  background: rgba(255, 45, 141, 0.26);
   color: #ffffff;
+}
+
+.hand-tag {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 0.56rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hand-tag.is-left {
+  background: rgba(255, 45, 141, 0.2);
+  color: #ff9fd0;
+}
+
+.hand-tag.is-right {
+  background: rgba(57, 230, 163, 0.18);
+  color: #8ef7ce;
+}
+
+.hand-tag.is-both {
+  background: rgba(255, 209, 102, 0.18);
+  color: #ffe399;
 }
 
 .gesture-code-pill {
   display: inline-block;
-  padding: 0 5px;
+  padding: 0 4px;
   border-radius: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.63rem;
+  font-size: 0.6rem;
   font-weight: 800;
   background: rgba(255, 45, 141, 0.22);
   border: 1px solid rgba(255, 77, 166, 0.5);
@@ -424,6 +498,39 @@
   background: rgba(217, 38, 75, 0.28);
   border-color: rgba(255, 107, 137, 0.65);
   color: #ffdbe3;
+}
+
+.sensor-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.voice-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.voice-meter-track {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.voice-meter-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #39e6a3, #ff2d8d);
+  transition: width 0.08s linear;
+}
+
+.voice-timer-txt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.6rem;
+  color: #cbbad8;
 }
 
 .voice-example-chips {

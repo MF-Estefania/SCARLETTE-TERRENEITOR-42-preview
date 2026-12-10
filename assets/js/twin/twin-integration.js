@@ -4,9 +4,9 @@
 // y monta un visor 3D sincronizado en tiempo real dentro de MONITOREO.
 
 import { TwinMotionEngine } from "./twin-motion.js";
-import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-5";
-import { TwinModelViewer } from "./twin-model.js?v=54-3";
-import { ModalitiesHub } from "./modalities-hub.js?v=54-4";
+import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-6";
+import { TwinModelViewer } from "./twin-model.js?v=54-6";
+import { ModalitiesHub } from "./modalities-hub.js?v=54-6";
 
 const BASE_ID_TO_CODE = Object.freeze({
   1: "B",

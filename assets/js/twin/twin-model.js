@@ -48,6 +48,8 @@ export class TwinModelViewer {
     this.currentFps = 0;
     this.disposed = false;
     this.paused = false;
+    this.lastTrackedX = 0;
+    this.lastTrackedZ = 0;
 
     this.#initScene();
     this.#loadGlbModel();
@@ -226,6 +228,8 @@ export class TwinModelViewer {
     const [cx, cy, cz] = presets[preset] || presets.iso;
     this.camera.position.set(cx, cy, cz);
     this.controls.target.set(tx, 0.055, tz);
+    this.lastTrackedX = tx;
+    this.lastTrackedZ = tz;
     this.controls.update();
   }
 
@@ -314,6 +318,20 @@ export class TwinModelViewer {
     if (root) {
       root.position.set(pose.x, 0, pose.z);
       root.rotation.y = pose.yaw;
+    }
+
+    // Seguimiento suave de cámara para que el Terreneitor nunca salga del encuadre 3D
+    if (this.controls && this.camera) {
+      const dx = pose.x - this.lastTrackedX;
+      const dz = pose.z - this.lastTrackedZ;
+      if (Math.abs(dx) > 1e-6 || Math.abs(dz) > 1e-6) {
+        this.camera.position.x += dx;
+        this.camera.position.z += dz;
+        this.controls.target.x += dx;
+        this.controls.target.z += dz;
+        this.lastTrackedX = pose.x;
+        this.lastTrackedZ = pose.z;
+      }
     }
 
     if (chassis) {
