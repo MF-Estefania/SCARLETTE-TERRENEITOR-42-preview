@@ -5,7 +5,7 @@
 // 4. IA por voz Gemini / Groq con conversación continua VAD, opuestos, confirmación y "adiós" (5.3)
 // Garantiza selección exclusiva (1 modalidad activa a la vez) y STOP automático al cambiar.
 
-import { CONTROL_MODALITIES } from "./twin-sync.js?v=54-6";
+import { CONTROL_MODALITIES } from "./twin-sync.js?v=54-7";
 import {
   evaluateHands,
   createNeutralCalibration,

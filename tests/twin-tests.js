@@ -71,6 +71,17 @@ export async function runAllTwinTests() {
     // Verificar tope de duración (no continúa indefinidamente sin STOP)
     for (let i = 0; i < 40; i += 1) m.step(0.05);
     assert(!m.getPose().isMoving, "El movimiento debe detenerse automáticamente al vencer la duración autorizada");
+
+    // Verificar ciclo real de 4 pulsaciones de K (Música: Pista 1/3 -> 2/3 -> 3/3 -> Apagada)
+    assert(m.getPose().musicTrack === 0 && !m.getPose().musicActive, "Música debe iniciar apagada (0)");
+    m.applyCommand("K");
+    assert(m.getPose().musicTrack === 1 && m.getPose().activeLabel === "MUSICA: PISTA 1/3", "1ª pulsación K debe activar Pista 1/3");
+    m.applyCommand("K");
+    assert(m.getPose().musicTrack === 2 && m.getPose().activeLabel === "MUSICA: PISTA 2/3", "2ª pulsación K debe activar Pista 2/3");
+    m.applyCommand("K");
+    assert(m.getPose().musicTrack === 3 && m.getPose().activeLabel === "MUSICA: PISTA 3/3", "3ª pulsación K debe activar Pista 3/3");
+    m.applyCommand("K");
+    assert(m.getPose().musicTrack === 0 && !m.getPose().musicActive && m.getPose().activeLabel === "MUSICA: APAGADA", "4ª pulsación K debe apagar música");
   });
 
   await test("3. DEMO predeterminado nunca dispara tráfico REST físico y REAL inicia desarmado", async () => {

@@ -3,10 +3,10 @@
 // reemplaza la imagen estática de CONTROL por el visor 3D articulado + hub de 4 modalidades,
 // y monta un visor 3D sincronizado en tiempo real dentro de MONITOREO.
 
-import { TwinMotionEngine } from "./twin-motion.js";
-import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-6";
-import { TwinModelViewer } from "./twin-model.js?v=54-6";
-import { ModalitiesHub } from "./modalities-hub.js?v=54-6";
+import { TwinMotionEngine } from "./twin-motion.js?v=54-7";
+import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-7";
+import { TwinModelViewer } from "./twin-model.js?v=54-7";
+import { ModalitiesHub } from "./modalities-hub.js?v=54-7";
 
 const BASE_ID_TO_CODE = Object.freeze({
   1: "B",
@@ -204,9 +204,15 @@ function initTwinSystem() {
         const cEl = document.getElementById("ctrl-twin-cmd-chip");
         if (cEl) cEl.textContent = `Comando: ${pose.activeLabel}`;
         const pEl = document.getElementById("ctrl-twin-trace-posture");
-        if (pEl) pEl.textContent = `${pose.postureMode} (${pose.archDeg.toFixed(0)}°) · ${pose.lightsOn ? "LED ON" : "LED OFF"}`;
+        const musicSuffix = pose.musicTrack > 0 ? ` · Música ${pose.musicTrack}/3` : "";
+        if (pEl) pEl.textContent = `${pose.postureMode} (${pose.archDeg.toFixed(0)}°) · ${pose.lightsOn ? "LED ON" : "LED OFF"}${musicSuffix}`;
         const bEl = document.getElementById("ctrl-twin-pose-badge");
         if (bEl) bEl.textContent = pose.poseStatus;
+        const musicBtn = document.querySelector('.movement[data-command="10"]');
+        if (musicBtn) {
+          musicBtn.classList.toggle("music-active", pose.musicTrack > 0);
+          musicBtn.dataset.musicTrack = String(pose.musicTrack || 0);
+        }
       }
     }
   });
@@ -486,7 +492,8 @@ function initTwinSystem() {
           const cEl = document.getElementById("mon-twin-cmd-chip");
           if (cEl) cEl.textContent = `Comando: ${pose.activeLabel}`;
           const pEl = document.getElementById("mon-twin-trace-posture");
-          if (pEl) pEl.textContent = `${pose.postureMode} (${pose.archDeg.toFixed(0)}°) · ${pose.lightsOn ? "LED ON" : "LED OFF"}`;
+          const musicSuffix = pose.musicTrack > 0 ? ` · Música ${pose.musicTrack}/3` : "";
+          if (pEl) pEl.textContent = `${pose.postureMode} (${pose.archDeg.toFixed(0)}°) · ${pose.lightsOn ? "LED ON" : "LED OFF"}${musicSuffix}`;
         }
       }
     });

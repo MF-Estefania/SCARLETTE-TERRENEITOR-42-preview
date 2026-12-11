@@ -139,6 +139,20 @@
   color: #ffffff !important;
 }
 
+/* Indicador visual discreto para el botón Música (K · pistas 1/3, 2/3, 3/3) */
+.panel-page .movement[data-command="10"].music-active {
+  border-color: #ff66b5;
+  box-shadow: inset 0 0 14px rgba(242, 11, 131, 0.45), 0 0 12px rgba(255, 77, 166, 0.5);
+}
+.panel-page .movement[data-command="10"][data-music-track="2"].music-active {
+  border-color: #39e6a3;
+  box-shadow: inset 0 0 14px rgba(57, 230, 163, 0.38), 0 0 12px rgba(57, 230, 163, 0.48);
+}
+.panel-page .movement[data-command="10"][data-music-track="3"].music-active {
+  border-color: #ffd166;
+  box-shadow: inset 0 0 14px rgba(255, 209, 102, 0.38), 0 0 12px rgba(255, 209, 102, 0.48);
+}
+
 .twin-stage-wrap {
   position: relative;
   width: 100%;
@@ -747,19 +761,562 @@
 }
 
 @media (max-width: 991.98px) {
+  .panel-page.user-navigation {
+    overflow-x: hidden;
+  }
+
   .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) {
     display: flex !important;
     flex-direction: column !important;
-    gap: 12px !important;
+    gap: 10px !important;
+    padding: 10px !important;
   }
 
   .twin-stage-wrap,
   .twin-stage-wrap.is-control,
   .twin-stage-wrap.is-monitoring {
-    height: 235px;
+    height: 215px;
   }
 
   .voice-mini-input {
     font-size: 16px !important;
+  }
+}
+
+/* =========================================================================
+   RESPONSIVA CELULAR VERTICAL (Portrait <= 767.98px)
+   Prioriza Gemelo 3D arriba + Control de movimiento justo debajo sin desbordamiento horizontal
+   ========================================================================= */
+@media (max-width: 767.98px) {
+  .panel-page.user-navigation .topbar {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  .panel-page.user-navigation .brand-name {
+    font-size: 1.15rem !important;
+  }
+
+  .panel-page.user-navigation .app-shell {
+    padding: 8px 10px calc(var(--panel-stop-bar-height, 68px) + 18px) !important;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner {
+    padding: 8px 10px !important;
+    margin-bottom: 8px !important;
+    gap: 8px !important;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner .hud-icon-box {
+    display: none;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner .hud-name {
+    font-size: 0.92rem !important;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner .hud-meta {
+    font-size: 0.7rem !important;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .panel-page.user-navigation #hud-unit-select {
+    font-size: 16px !important;
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .panel-page.user-navigation #user-panel-tabs {
+    gap: 5px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .panel-page.user-navigation #user-panel-tabs button {
+    min-height: 38px !important;
+    padding: 6px 4px !important;
+    font-size: 0.76rem !important;
+    letter-spacing: 0.02em;
+  }
+
+  /* Orden ergonómico en celular vertical: Gemelo 3D -> Modalidades/Joystick -> Adicionales -> DEMO */
+  .panel-page.user-navigation .control-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin: 0 !important;
+  }
+
+  .panel-page.user-navigation .control-layout > * {
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .panel-page.user-navigation .center-column {
+    display: contents !important;
+  }
+
+  .panel-page.user-navigation #control-twin-shell {
+    order: 1 !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  .panel-page.user-navigation .joystick-column {
+    order: 2 !important;
+  }
+
+  .panel-page.user-navigation .additional-card {
+    order: 3 !important;
+    padding: 10px !important;
+  }
+
+  .panel-page.user-navigation .demo-column {
+    order: 4 !important;
+  }
+
+  .panel-page.user-navigation .twin-stage-wrap.is-control {
+    height: 192px !important;
+  }
+
+  .panel-page.user-navigation .twin-stage-wrap.is-monitoring {
+    height: 196px !important;
+  }
+
+  .panel-page.user-navigation .twin-header {
+    gap: 5px;
+  }
+
+  .panel-page.user-navigation .twin-title {
+    font-size: 0.82rem;
+  }
+
+  .panel-page.user-navigation .twin-toolbar {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .panel-page.user-navigation .twin-toolbar .twin-btn {
+    flex: 1 1 auto;
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 0.7rem;
+  }
+
+  .panel-page.user-navigation .twin-cam-pills {
+    gap: 3px;
+  }
+
+  .panel-page.user-navigation .twin-cam-pills .twin-btn {
+    padding: 3px 6px;
+    font-size: 0.65rem;
+  }
+
+  .panel-page.user-navigation .joystick-card {
+    padding: 10px !important;
+  }
+
+  .panel-page.user-navigation .joystick {
+    width: 178px !important;
+    height: 178px !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 6px auto !important;
+  }
+
+  .panel-page.user-navigation .modality-tab {
+    min-height: 34px;
+    font-size: 0.72rem;
+  }
+
+  .panel-page.user-navigation .vision-video-wrap {
+    height: 132px;
+  }
+
+  .panel-page.user-navigation .legend-scroll-box.is-vision {
+    max-height: 175px;
+  }
+
+  .panel-page.user-navigation .legend-scroll-box.is-sensors {
+    max-height: 175px;
+  }
+
+  .panel-page.user-navigation .sensor-sliders-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .panel-page.user-navigation .additional-card .movement-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+
+  .panel-page.user-navigation .additional-card .movement {
+    min-height: 52px !important;
+    padding: 4px 2px !important;
+    font-size: 0.66rem !important;
+  }
+
+  .panel-page.user-navigation .demo-card {
+    padding: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  .panel-page.user-navigation .twin-side-trace {
+    margin-top: 6px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table {
+    min-width: 420px;
+    font-size: 0.78rem;
+  }
+
+  .panel-page.user-navigation .page-footer {
+    font-size: 0.68rem !important;
+    padding-bottom: 12px !important;
+  }
+}
+
+/* =========================================================================
+   RESPONSIVA CELULAR HORIZONTAL (Landscape: ancho <= 1024px y alto <= 540px)
+   Layout 2 columnas lado a lado: Control (izq) + Gemelo 3D & Adicionales (der)
+   Corrige además las reglas heredadas de demo-card para que DEMO & Trazabilidad nunca se encimen
+   ========================================================================= */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
+  .panel-page.user-navigation {
+    overflow-x: hidden;
+    --panel-stop-height: 40px;
+    --panel-stop-padding: 5px;
+    --panel-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --panel-stop-bar-height: calc(var(--panel-stop-height) + 10px + var(--panel-safe-bottom));
+  }
+
+  .panel-page.user-navigation .topbar {
+    position: static !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 5px max(10px, env(safe-area-inset-right, 0px)) 5px max(10px, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  .panel-page.user-navigation .brand-name {
+    font-size: 1rem !important;
+  }
+
+  .panel-page.user-navigation .brand p {
+    display: none;
+  }
+
+  .panel-page.user-navigation .topbar > .connections {
+    order: 0 !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
+    display: flex !important;
+    gap: 5px !important;
+  }
+
+  .panel-page.user-navigation .connection {
+    padding: 3px 6px !important;
+    gap: 4px !important;
+  }
+
+  .panel-page.user-navigation .connection > .icon {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .panel-page.user-navigation .connection-label,
+  .panel-page.user-navigation .connection-state {
+    font-size: 0.62rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .panel-page.user-navigation .topbar > .logout-button {
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    font-size: 0.7rem !important;
+  }
+
+  .panel-page.user-navigation .app-shell {
+    padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(var(--panel-stop-bar-height) + 10px) max(10px, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner {
+    padding: 5px 10px !important;
+    margin-bottom: 6px !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner .hud-icon-box {
+    display: none;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner .hud-name {
+    font-size: 0.82rem !important;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner .hud-meta {
+    font-size: 0.64rem !important;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner > div:last-child {
+    width: auto !important;
+    flex-shrink: 0;
+  }
+
+  .panel-page.user-navigation #hud-unit-select {
+    font-size: 0.76rem !important;
+    padding: 3px 24px 3px 8px !important;
+    min-height: 28px;
+  }
+
+  .panel-page.user-navigation #user-panel-tabs {
+    margin-bottom: 6px !important;
+    gap: 6px !important;
+  }
+
+  .panel-page.user-navigation #user-panel-tabs button {
+    min-height: 32px !important;
+    padding: 4px 8px !important;
+    font-size: 0.74rem !important;
+  }
+
+  /* Grid 2 columnas limpio en landscape: Izquierda (Modalidades/Joystick) + Derecha (Gemelo 3D + Adicionales) */
+  .panel-page.user-navigation .control-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr) !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    align-items: start !important;
+  }
+
+  .panel-page.user-navigation .control-layout > * {
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .panel-page.user-navigation .joystick-column {
+    order: 1 !important;
+    grid-column: 1 !important;
+  }
+
+  .panel-page.user-navigation .center-column {
+    order: 2 !important;
+    grid-column: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+
+  .panel-page.user-navigation #control-twin-shell,
+  .panel-page.user-navigation .additional-card {
+    order: unset !important;
+    padding: 7px 8px !important;
+  }
+
+  .panel-page.user-navigation .twin-stage-wrap.is-control {
+    height: 146px !important;
+  }
+
+  .panel-page.user-navigation .twin-title {
+    font-size: 0.78rem !important;
+  }
+
+  .panel-page.user-navigation .twin-badge {
+    font-size: 0.58rem !important;
+    padding: 1px 6px !important;
+  }
+
+  .panel-page.user-navigation .twin-toolbar .twin-btn {
+    padding: 3px 6px !important;
+    font-size: 0.66rem !important;
+    min-height: 26px !important;
+  }
+
+  .panel-page.user-navigation .joystick-card {
+    padding: 7px 8px !important;
+  }
+
+  .panel-page.user-navigation .joystick-card .card-heading,
+  .panel-page.user-navigation .additional-card .card-heading {
+    font-size: 0.8rem !important;
+    margin-bottom: 5px !important;
+    padding-bottom: 4px !important;
+  }
+
+  .panel-page.user-navigation .joystick {
+    width: 128px !important;
+    height: 128px !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 6px auto !important;
+  }
+
+  .panel-page.user-navigation .vision-video-wrap {
+    height: 76px !important;
+  }
+
+  .panel-page.user-navigation .legend-scroll-box.is-vision,
+  .panel-page.user-navigation .legend-scroll-box.is-sensors {
+    max-height: 112px !important;
+  }
+
+  .panel-page.user-navigation .sensor-sliders-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  .panel-page.user-navigation .additional-card .movement-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  .panel-page.user-navigation .additional-card .movement {
+    min-height: 40px !important;
+    padding: 3px 2px !important;
+    font-size: 0.64rem !important;
+  }
+
+  .panel-page.user-navigation .additional-card .movement .icon {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .panel-page.user-navigation .lights-estimation,
+  .panel-page.user-navigation .lights-estimation-status {
+    font-size: 0.62rem !important;
+    margin-top: 2px !important;
+  }
+
+  /* DEMO & Rutinas en fila completa debajo: sobrescribe la antigua cuadrícula 4.1 */
+  .panel-page.user-navigation .demo-column {
+    order: 3 !important;
+    grid-column: 1 / -1 !important;
+  }
+
+  .panel-page.user-navigation .demo-disclosure > .demo-toggle {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 77, 166, 0.35);
+    border-radius: 12px;
+    background: rgba(24, 15, 34, 0.9);
+    color: #f7eefb;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .panel-page.user-navigation .demo-disclosure > .demo-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .panel-page.user-navigation .demo-disclosure:not([open]) > .demo-card {
+    display: none !important;
+  }
+
+  .panel-page.user-navigation .demo-disclosure[open] > .demo-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-areas: none !important;
+    gap: 8px 12px !important;
+    padding: 8px 10px !important;
+    margin-top: 6px !important;
+    align-items: start !important;
+  }
+
+  .panel-page.user-navigation .demo-disclosure[open] > .demo-card > * {
+    grid-area: auto !important;
+  }
+
+  .panel-page.user-navigation .demo-disclosure[open] > .demo-card .card-heading,
+  .panel-page.user-navigation .demo-disclosure[open] > .demo-card .scarlette-pills {
+    grid-column: 1 / -1 !important;
+    margin: 0 !important;
+  }
+
+  .panel-page.user-navigation .demo-disclosure[open] > .demo-card #subview-demo,
+  .panel-page.user-navigation .demo-disclosure[open] > .demo-card #subview-custom {
+    grid-column: 1 !important;
+    height: auto !important;
+  }
+
+  .panel-page.user-navigation .demo-disclosure[open] > .demo-card .twin-side-trace {
+    grid-column: 2 !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+    border-left: 1px solid rgba(255, 77, 166, 0.24);
+    padding-left: 10px;
+  }
+
+  /* MONITOREO en celular horizontal: 2 columnas limpias (Último + Gemelo 3D | Historial) */
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr) !important;
+    grid-template-rows: auto 1fr !important;
+    gap: 8px !important;
+    padding: 8px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    padding: 8px 10px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) #mon-twin-shell {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    padding: 7px 8px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .twin-stage-wrap.is-monitoring {
+    height: 142px !important;
+    min-height: 142px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .movement-history {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2 !important;
+    padding: 8px 10px !important;
+  }
+
+  /* Barra STOP fija compacta al fondo en horizontal */
+  .panel-page.user-navigation .stop-band {
+    position: fixed !important;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    height: var(--panel-stop-bar-height) !important;
+    padding: 5px 14px calc(5px + var(--panel-safe-bottom)) !important;
+    margin: 0 !important;
+    background: rgba(8, 9, 15, 0.96);
+  }
+
+  .panel-page.user-navigation .stop-band .emergency-stop {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 6px 14px !important;
+    font-size: 0.85rem !important;
+  }
+
+  .panel-page.user-navigation .page-footer {
+    font-size: 0.62rem !important;
+    padding: 4px 0 8px !important;
   }
 }
