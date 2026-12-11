@@ -90,6 +90,19 @@ export async function runAllTwinTests() {
     assert(m.getPose().lightsOn === true, "1ª pulsación E tras sincronizar debe encender luces");
     m.applyCommand("E");
     assert(m.getPose().lightsOn === false, "2ª pulsación E tras sincronizar debe apagar luces");
+
+    // Verificar calibración física exacta de giros por grados (55 ms arranque + 910 ms / 360°)
+    m.resetPose();
+    m.applyCommand("M", { durationMs: 283 }); // 90° calibrados
+    for (let i = 0; i < 40; i += 1) m.step(0.016);
+    const yaw90Deg = (m.getPose().yaw * 180) / Math.PI;
+    assert(Math.abs(yaw90Deg - 90) < 1.5, `Giro calibrado 90° (283 ms) debe rotar ~90°, obtuvo ${yaw90Deg.toFixed(1)}°`);
+
+    m.resetPose();
+    m.applyCommand("N", { durationMs: 510 }); // 180° calibrados a la derecha (-yaw)
+    for (let i = 0; i < 60; i += 1) m.step(0.016);
+    const yaw180Deg = (m.getPose().yaw * 180) / Math.PI;
+    assert(Math.abs(yaw180Deg + 180) < 1.5, `Giro calibrado 180° (510 ms) debe rotar ~-180°, obtuvo ${yaw180Deg.toFixed(1)}°`);
   });
 
   await test("3. DEMO predeterminado nunca dispara tráfico REST físico y REAL inicia desarmado", async () => {
@@ -148,9 +161,11 @@ export async function runAllTwinTests() {
       id_movimiento: 501,
       codigo: "F",
       comando: "DIAGONAL DERECHA",
+      duracion_ms: 283,
       marca_temporal: "2026-12-09T18:00:01Z"
     });
     assert(rWs.processed && m.getPose().activeCode === "F", "Debe animar el gemelo al recibir evento WSS válido");
+    assert(rWs.durationMs === 283, "Debe propagar duracion_ms calibrada desde el evento WSS");
   });
 
   await test("5. Filtra vehículo, ignora duplicados, eventos obsoletos y códigos desconocidos", () => {

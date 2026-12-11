@@ -5,7 +5,7 @@
 // 4. IA por voz Gemini / Groq con conversación continua VAD, opuestos, confirmación y "adiós" (5.3)
 // Garantiza selección exclusiva (1 modalidad activa a la vez) y STOP automático al cambiar.
 
-import { CONTROL_MODALITIES } from "./twin-sync.js?v=54-10";
+import { CONTROL_MODALITIES } from "./twin-sync.js?v=54-12";
 import {
   evaluateHands,
   createNeutralCalibration,
@@ -99,7 +99,7 @@ function localVoiceParser(text) {
     };
   }
 
-  // Extraer segundos o grados si el usuario los indicó (ej. "3 segundos", "90 grados")
+  // Extraer segundos o grados calibrados (idénticos a Personalizado: t(θ)=55+(θ/360)*910 ms, seg: 0.2..10 s)
   let customDurationMs = 700;
   let customDegrees = null;
   const secMatch = plain.match(/(\d+(?:[.,]\d+)?)\s*(?:segundos?|seg\b|s\b)/);
@@ -108,14 +108,27 @@ function localVoiceParser(text) {
     if (Number.isFinite(secs) && secs >= 0.2 && secs <= 10) {
       customDurationMs = Math.round(secs * 1000);
     }
+  } else if (/\bmedio\s+segundo\b/.test(plain)) {
+    customDurationMs = 500;
+  } else if (/\bun\s+segundo\b/.test(plain)) {
+    customDurationMs = 1000;
   }
-  const degMatch = plain.match(/(\d+)\s*(?:grados?|°)/);
-  if (degMatch && !/\b360\b/.test(plain)) {
-    const deg = parseInt(degMatch[1], 10);
+  const degMatch = plain.match(/(\d+(?:[.,]\d+)?)\s*(?:grados?|°)/);
+  if (degMatch) {
+    const deg = Math.round(parseFloat(degMatch[1].replace(",", ".")));
     if (deg >= 15 && deg <= 720) {
       customDegrees = deg;
-      customDurationMs = Math.round(55 + (deg / 360) * 910);
+      customDurationMs = Math.max(100, Math.round(55 + (deg / 360) * 910));
     }
+  } else if (/\b(?:un\s+)?cuarto\s+de\s+(?:vuelta|giro)\b/.test(plain)) {
+    customDegrees = 90;
+    customDurationMs = Math.round(55 + (90 / 360) * 910);
+  } else if (/\b(?:media\s+vuelta|medio\s+giro)\b/.test(plain)) {
+    customDegrees = 180;
+    customDurationMs = Math.round(55 + (180 / 360) * 910);
+  } else if (/\b(?:vuelta\s+completa|giro\s+completo|giro\s+360|360)\b/.test(plain)) {
+    customDegrees = 360;
+    customDurationMs = Math.round(55 + (360 / 360) * 910);
   }
 
   // Razonamiento de opuestos / frases contradictorias (incluyendo vocativo "scarlette")

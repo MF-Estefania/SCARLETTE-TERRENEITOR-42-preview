@@ -3,10 +3,10 @@
 // reemplaza la imagen estática de CONTROL por el visor 3D articulado + hub de 4 modalidades,
 // y monta un visor 3D sincronizado en tiempo real dentro de MONITOREO.
 
-import { TwinMotionEngine } from "./twin-motion.js?v=54-11";
-import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-11";
+import { TwinMotionEngine } from "./twin-motion.js?v=54-12";
+import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-12";
 import { TwinModelViewer } from "./twin-model.js?v=54-11";
-import { ModalitiesHub } from "./modalities-hub.js?v=54-10";
+import { ModalitiesHub } from "./modalities-hub.js?v=54-12";
 
 const BASE_ID_TO_CODE = Object.freeze({
   1: "B",
@@ -109,15 +109,18 @@ function initTwinSystem() {
     onSendRemoteCommand: async (realCmd, modality, durationMs = null) => {
       const api = window.SCARLETTE_API;
       const vId = Number(window.SCARLETTE_CONFIG?.VEHICLE_ID) || controlSync.vehicleId;
+      const codeUpper = String(realCmd.codigo || "").toUpperCase();
       const payload = { id_comando: realCmd.id_comando, origen: `scarlette_${modality}` };
-      if (durationMs && Number.isFinite(Number(durationMs))) {
+      // Enviar duracion_ms calibrada únicamente para comandos de desplazamiento/giro (no para pulsos E/H/K/J)
+      const isTimedMotion = !["E", "H", "K", "J"].includes(codeUpper);
+      if (isTimedMotion && durationMs && Number.isFinite(Number(durationMs))) {
         payload.duracion_ms = Math.max(100, Math.min(12000, Math.round(Number(durationMs))));
       }
       const req = api.solicitar(`/vehiculos/${vId}/movimientos`, {
         method: "POST",
         body: JSON.stringify(payload)
       });
-      if (String(realCmd.codigo || "").toUpperCase() === "E") {
+      if (codeUpper === "E") {
         window.SCARLETTE_LIGHTS?.observeRequest?.(req);
       }
       return req;

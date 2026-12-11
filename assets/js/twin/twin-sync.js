@@ -7,7 +7,7 @@
 // 4. Solo una modalidad activa a la vez (joystick | vision | sensors | voice) con STOP automático al cambiar.
 // 5. Filtra vehículo/tipo, ignora duplicados y eventos obsoletos, y no reenvía órdenes tras reconectar.
 
-import { COMMAND_KINEMATICS } from "./twin-motion.js?v=54-11";
+import { COMMAND_KINEMATICS } from "./twin-motion.js?v=54-12";
 
 export const TWIN_MODES = Object.freeze({
   DEMO: "DEMO",
@@ -354,12 +354,15 @@ export class TwinSyncController {
       if (!COMMAND_KINEMATICS[rawCode]) {
         return { processed: false, reason: `Código WSS desconocido ignorado: ${rawCode}` };
       }
-      this.reportedState = `WSS ${tipo}: ${rawCode}${idMov ? ` #${idMov}` : ""}`;
+      const wsDurationMs = Number(rawEvent.duracion_ms);
+      const calibratedDurationMs = Number.isFinite(wsDurationMs) && wsDurationMs > 0 ? wsDurationMs : null;
+      this.reportedState = `WSS ${tipo}: ${rawCode}${idMov ? ` #${idMov}` : ""}${calibratedDurationMs ? ` (${calibratedDurationMs} ms)` : ""}`;
       this.motion?.applyCommand(rawCode, {
+        durationMs: calibratedDurationMs,
         poseNote: "REAL · Pose estimada desde evento WSS (sin sensores físicos)"
       });
       this.#emit();
-      return { processed: true, tipo, code: rawCode };
+      return { processed: true, tipo, code: rawCode, durationMs: calibratedDurationMs };
     }
 
     this.#emit();

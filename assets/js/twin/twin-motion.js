@@ -16,9 +16,14 @@ export const TWIN_SPECS = Object.freeze({
   ARENA_LIMIT_M: 0.95,
   LINEAR_SPEED_M_S: 0.34,
   STRAFE_SPEED_M_S: 0.28,
-  YAW_SPEED_RAD_S: 1.85,
-  SPIN360_SPEED_RAD_S: 4.2,
+  // Calibración física real de giro (SCARLETTE Personalizado):
+  // t(θ) = 55 ms arranque RF/motor + (θ / 360) * 910 ms -> 45°=169ms, 90°=283ms, 180°=510ms, 360°=965ms
+  TURN_STARTUP_S: 0.055,
+  TURN_360_S: 0.910,
+  YAW_SPEED_RAD_S: (2 * Math.PI) / 0.910,
+  SPIN360_SPEED_RAD_S: (2 * Math.PI) / 0.910,
   DEFAULT_MOVE_DURATION_S: 1.6,
+  MIN_COMMAND_DURATION_S: 0.10,
   MAX_COMMAND_DURATION_S: 10.0,
   MAX_DT_S: 0.05
 });
@@ -33,7 +38,7 @@ export const COMMAND_KINEMATICS = Object.freeze({
   I: { nombre: "RECTO DERECHA", kind: "strafe", vx: 1, vz: 0, yaw: 0, wheels: [1, -1, -1, 1], durationS: 1.5 },
   M: { nombre: "GIRO IZQUIERDA", kind: "turn", vx: 0, vz: 0, yaw: 1, wheels: [-1, 1, -1, 1], durationS: 1.2 },
   N: { nombre: "GIRO DERECHA", kind: "turn", vx: 0, vz: 0, yaw: -1, wheels: [1, -1, 1, -1], durationS: 1.2 },
-  L: { nombre: "GIRO 360", kind: "spin360", vx: 0, vz: 0, yaw: -1, wheels: [1.8, -1.8, 1.8, -1.8], durationS: 1.5 },
+  L: { nombre: "GIRO 360", kind: "spin360", vx: 0, vz: 0, yaw: -1, wheels: [1.8, -1.8, 1.8, -1.8], durationS: 0.965 },
   H: { nombre: "ENDEREZAR / JOROBAR", kind: "posture", vx: 0, vz: 0, yaw: 0, wheels: [0, 0, 0, 0], durationS: 0.8 },
   E: { nombre: "CONTROL / LUCES", kind: "lights", vx: 0, vz: 0, yaw: 0, wheels: [0, 0, 0, 0], durationS: 0.3 },
   K: { nombre: "MUSICA", kind: "music", vx: 0, vz: 0, yaw: 0, wheels: [0, 0, 0, 0], durationS: 2.5 },
@@ -87,6 +92,7 @@ export class TwinMotionEngine {
       this.activeCode = null;
       this.activeLabel = "DETENIDO";
       this.remainingDurationS = 0;
+      this.turnStartupRemainingS = 0;
       this.demoQueue = [];
       this.poseStatus = "ESTIMADA (sin sensores físicos)";
     }
@@ -177,19 +183,24 @@ export class TwinMotionEngine {
 
     const durS =
       Number.isFinite(durationMs) && durationMs > 0
-        ? clamp(durationMs / 1000, 0.2, this.specs.MAX_COMMAND_DURATION_S)
+        ? clamp(durationMs / 1000, this.specs.MIN_COMMAND_DURATION_S, this.specs.MAX_COMMAND_DURATION_S)
         : spec.durationS;
 
     this.demoQueue = [];
     this.activeCode = code;
     this.activeLabel = `${code} · ${spec.nombre}`;
     this.remainingDurationS = durS;
+    this.turnStartupRemainingS =
+      spec.kind === "turn" || spec.kind === "spin360"
+        ? Math.min(durS, this.specs.TURN_STARTUP_S)
+        : 0;
     return { accepted: true, code, nombre: spec.nombre, durationS: durS };
   }
 
   stop(reason = "DETENER") {
     this.activeCode = null;
     this.remainingDurationS = 0;
+    this.turnStartupRemainingS = 0;
     this.demoQueue = [];
     this.wheelSpeeds = { fl: 0, fr: 0, rl: 0, rr: 0 };
     this.activeLabel = `STOP (${reason})`;
@@ -238,14 +249,23 @@ export class TwinMotionEngine {
       this.musicPhase = (this.musicPhase + dt * trackSpeed) % (Math.PI * 2);
     }
 
-    // 3. Integración de movimiento activo acotado por duración
+    // 3. Integración de movimiento activo acotado con precisión exacta de duración
     if (this.activeCode && this.remainingDurationS > 0) {
       const spec = COMMAND_KINEMATICS[this.activeCode];
-      this.remainingDurationS = Math.max(0, this.remainingDurationS - dt);
+      const stepDt = Math.min(dt, this.remainingDurationS);
+      this.remainingDurationS = Math.max(0, this.remainingDurationS - stepDt);
 
       if (spec && (spec.kind === "drive" || spec.kind === "strafe" || spec.kind === "turn" || spec.kind === "spin360")) {
         const linSpeed = spec.kind === "strafe" ? this.specs.STRAFE_SPEED_M_S : this.specs.LINEAR_SPEED_M_S;
         const yawSpeed = spec.kind === "spin360" ? this.specs.SPIN360_SPEED_RAD_S : this.specs.YAW_SPEED_RAD_S;
+
+        // Descontar tiempo muerto de arranque RF/motor (55 ms) en giros calibrados por grados
+        let turnDt = stepDt;
+        if ((spec.kind === "turn" || spec.kind === "spin360") && this.turnStartupRemainingS > 0) {
+          const consumed = Math.min(stepDt, this.turnStartupRemainingS);
+          this.turnStartupRemainingS = Math.max(0, this.turnStartupRemainingS - consumed);
+          turnDt = Math.max(0, stepDt - consumed);
+        }
 
         // Velocidad local del chasis rotada al marco del mundo
         const localVx = spec.vx * linSpeed;
@@ -256,9 +276,9 @@ export class TwinMotionEngine {
         const worldVx = localVx * cosY + localVz * sinY;
         const worldVz = -localVx * sinY + localVz * cosY;
 
-        this.x = clamp(this.x + worldVx * dt, -this.specs.ARENA_LIMIT_M, this.specs.ARENA_LIMIT_M);
-        this.z = clamp(this.z + worldVz * dt, -this.specs.ARENA_LIMIT_M, this.specs.ARENA_LIMIT_M);
-        this.yaw += spec.yaw * yawSpeed * dt;
+        this.x = clamp(this.x + worldVx * stepDt, -this.specs.ARENA_LIMIT_M, this.specs.ARENA_LIMIT_M);
+        this.z = clamp(this.z + worldVz * stepDt, -this.specs.ARENA_LIMIT_M, this.specs.ARENA_LIMIT_M);
+        this.yaw += spec.yaw * yawSpeed * turnDt;
 
         // Velocidad angular de las 4 ruedas Mecanum (rad/s)
         const baseOmega = linSpeed / this.specs.WHEEL_RADIUS_M;
@@ -270,10 +290,10 @@ export class TwinMotionEngine {
           rr: wRR * baseOmega
         };
 
-        this.wheelAngles.fl += this.wheelSpeeds.fl * dt;
-        this.wheelAngles.fr += this.wheelSpeeds.fr * dt;
-        this.wheelAngles.rl += this.wheelSpeeds.rl * dt;
-        this.wheelAngles.rr += this.wheelSpeeds.rr * dt;
+        this.wheelAngles.fl += this.wheelSpeeds.fl * stepDt;
+        this.wheelAngles.fr += this.wheelSpeeds.fr * stepDt;
+        this.wheelAngles.rl += this.wheelSpeeds.rl * stepDt;
+        this.wheelAngles.rr += this.wheelSpeeds.rr * stepDt;
       }
 
       if (this.remainingDurationS <= 0) {
