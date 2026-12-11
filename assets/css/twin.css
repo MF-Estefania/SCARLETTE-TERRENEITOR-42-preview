@@ -1115,8 +1115,31 @@
 
   .panel-page.user-navigation .lights-estimation,
   .panel-page.user-navigation .lights-estimation-status {
-    margin-top: 3px !important;
-    font-size: 0.64rem !important;
+    display: block !important;
+    margin-top: 5px !important;
+    font-size: 0.66rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .panel-page.user-navigation .lights-estimation summary {
+    padding: 3px 0 !important;
+    font-weight: 600;
+  }
+
+  .panel-page.user-navigation .lights-estimation p {
+    margin: 4px 0 !important;
+  }
+
+  .panel-page.user-navigation .lights-estimation label {
+    gap: 6px !important;
+    line-height: 1.28;
+  }
+
+  .panel-page.user-navigation .lights-estimation button {
+    margin-top: 6px !important;
+    padding: 5px 10px !important;
+    font-size: 0.68rem !important;
+    border-radius: 8px !important;
   }
 
   .panel-page.user-navigation .demo-card {
@@ -1555,8 +1578,25 @@
 
   .panel-page.user-navigation .lights-estimation,
   .panel-page.user-navigation .lights-estimation-status {
-    font-size: 0.62rem !important;
-    margin-top: 3px !important;
+    display: block !important;
+    font-size: 0.64rem !important;
+    margin-top: 4px !important;
+    line-height: 1.28 !important;
+  }
+
+  .panel-page.user-navigation .lights-estimation summary {
+    padding: 2px 0 !important;
+    font-weight: 600;
+  }
+
+  .panel-page.user-navigation .lights-estimation p {
+    margin: 4px 0 !important;
+  }
+
+  .panel-page.user-navigation .lights-estimation button {
+    margin-top: 5px !important;
+    padding: 4px 9px !important;
+    font-size: 0.66rem !important;
   }
 
   /* DEMO & Rutinas desplegable debajo sin encimar nada */

@@ -72,16 +72,24 @@ export async function runAllTwinTests() {
     for (let i = 0; i < 40; i += 1) m.step(0.05);
     assert(!m.getPose().isMoving, "El movimiento debe detenerse automáticamente al vencer la duración autorizada");
 
-    // Verificar ciclo real de 4 pulsaciones de K (Música: Pista 1/3 -> 2/3 -> 3/3 -> Apagada)
-    assert(m.getPose().musicTrack === 0 && !m.getPose().musicActive, "Música debe iniciar apagada (0)");
+    // Verificar ciclo real de 4 pulsaciones de K (Inicial/4ª=Motor -> 1ª=Música 1 -> 2ª=Música 2 -> 3ª=Apagada -> 4ª=Motor)
+    assert(m.getPose().musicTrack === 0 && !m.getPose().musicActive && m.getPose().musicMode === "MOTOR", "Sonido debe iniciar en estado Motor (0) sin aro musical");
     m.applyCommand("K");
-    assert(m.getPose().musicTrack === 1 && m.getPose().activeLabel === "MUSICA: PISTA 1/3", "1ª pulsación K debe activar Pista 1/3");
+    assert(m.getPose().musicTrack === 1 && m.getPose().musicActive && m.getPose().activeLabel === "MUSICA: PISTA 1/2", "1ª pulsación K debe activar Música 1/2");
     m.applyCommand("K");
-    assert(m.getPose().musicTrack === 2 && m.getPose().activeLabel === "MUSICA: PISTA 2/3", "2ª pulsación K debe activar Pista 2/3");
+    assert(m.getPose().musicTrack === 2 && m.getPose().musicActive && m.getPose().activeLabel === "MUSICA: PISTA 2/2", "2ª pulsación K debe activar Música 2/2");
     m.applyCommand("K");
-    assert(m.getPose().musicTrack === 3 && m.getPose().activeLabel === "MUSICA: PISTA 3/3", "3ª pulsación K debe activar Pista 3/3");
+    assert(m.getPose().musicTrack === 3 && !m.getPose().musicActive && m.getPose().activeLabel === "MUSICA: APAGADA", "3ª pulsación K debe apagar música");
     m.applyCommand("K");
-    assert(m.getPose().musicTrack === 0 && !m.getPose().musicActive && m.getPose().activeLabel === "MUSICA: APAGADA", "4ª pulsación K debe apagar música");
+    assert(m.getPose().musicTrack === 0 && !m.getPose().musicActive && m.getPose().activeLabel === "SONIDO: MOTOR", "4ª pulsación K debe volver a ruido de motor");
+
+    // Verificar sincronización inicial de Control/Luces (OFF -> 1ª pulsación E = ON -> 2ª = OFF)
+    m.setLightsState(false);
+    assert(m.getPose().lightsOn === false, "setLightsState(false) debe dejar luces en OFF");
+    m.applyCommand("E");
+    assert(m.getPose().lightsOn === true, "1ª pulsación E tras sincronizar debe encender luces");
+    m.applyCommand("E");
+    assert(m.getPose().lightsOn === false, "2ª pulsación E tras sincronizar debe apagar luces");
   });
 
   await test("3. DEMO predeterminado nunca dispara tráfico REST físico y REAL inicia desarmado", async () => {

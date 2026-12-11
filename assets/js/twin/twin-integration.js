@@ -3,9 +3,9 @@
 // reemplaza la imagen estática de CONTROL por el visor 3D articulado + hub de 4 modalidades,
 // y monta un visor 3D sincronizado en tiempo real dentro de MONITOREO.
 
-import { TwinMotionEngine } from "./twin-motion.js?v=54-10";
-import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-10";
-import { TwinModelViewer } from "./twin-model.js?v=54-7";
+import { TwinMotionEngine } from "./twin-motion.js?v=54-11";
+import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-11";
+import { TwinModelViewer } from "./twin-model.js?v=54-11";
 import { ModalitiesHub } from "./modalities-hub.js?v=54-10";
 
 const BASE_ID_TO_CODE = Object.freeze({
@@ -113,10 +113,14 @@ function initTwinSystem() {
       if (durationMs && Number.isFinite(Number(durationMs))) {
         payload.duracion_ms = Math.max(100, Math.min(12000, Math.round(Number(durationMs))));
       }
-      return api.solicitar(`/vehiculos/${vId}/movimientos`, {
+      const req = api.solicitar(`/vehiculos/${vId}/movimientos`, {
         method: "POST",
         body: JSON.stringify(payload)
       });
+      if (String(realCmd.codigo || "").toUpperCase() === "E") {
+        window.SCARLETTE_LIGHTS?.observeRequest?.(req);
+      }
+      return req;
     },
     onSendRemoteStop: async () => {
       const api = window.SCARLETTE_API;
@@ -233,13 +237,20 @@ function initTwinSystem() {
         const cEl = document.getElementById("ctrl-twin-cmd-chip");
         if (cEl) cEl.textContent = `Comando: ${pose.activeLabel}`;
         const pEl = document.getElementById("ctrl-twin-trace-posture");
-        const musicSuffix = pose.musicTrack > 0 ? ` · Música ${pose.musicTrack}/3` : "";
+        const musicSuffix =
+          pose.musicTrack === 1
+            ? " · Música 1/2"
+            : pose.musicTrack === 2
+              ? " · Música 2/2"
+              : pose.musicTrack === 3
+                ? " · Sonido OFF"
+                : "";
         if (pEl) pEl.textContent = `${pose.postureMode} (${pose.archDeg.toFixed(0)}°) · ${pose.lightsOn ? "LED ON" : "LED OFF"}${musicSuffix}`;
         const bEl = document.getElementById("ctrl-twin-pose-badge");
         if (bEl) bEl.textContent = pose.poseStatus;
         const musicBtn = document.querySelector('.movement[data-command="10"]');
         if (musicBtn) {
-          musicBtn.classList.toggle("music-active", pose.musicTrack > 0);
+          musicBtn.classList.toggle("music-active", Boolean(pose.musicActive));
           musicBtn.dataset.musicTrack = String(pose.musicTrack || 0);
         }
       }
@@ -483,6 +494,7 @@ function initTwinSystem() {
     monPanel.appendChild(card);
 
     monMotion = new TwinMotionEngine();
+    monMotion.setLightsState(controlMotion.lightsOn);
     monSync = new TwinSyncController({
       motionEngine: monMotion,
       vehicleId: controlSync.vehicleId,
@@ -521,7 +533,14 @@ function initTwinSystem() {
           const cEl = document.getElementById("mon-twin-cmd-chip");
           if (cEl) cEl.textContent = `Comando: ${pose.activeLabel}`;
           const pEl = document.getElementById("mon-twin-trace-posture");
-          const musicSuffix = pose.musicTrack > 0 ? ` · Música ${pose.musicTrack}/3` : "";
+          const musicSuffix =
+            pose.musicTrack === 1
+              ? " · Música 1/2"
+              : pose.musicTrack === 2
+                ? " · Música 2/2"
+                : pose.musicTrack === 3
+                  ? " · Sonido OFF"
+                  : "";
           if (pEl) pEl.textContent = `${pose.postureMode} (${pose.archDeg.toFixed(0)}°) · ${pose.lightsOn ? "LED ON" : "LED OFF"}${musicSuffix}`;
         }
       }
@@ -609,6 +628,18 @@ function initTwinSystem() {
     const now = performance.now();
     controlSync.handleWsEvent(evt.detail, now);
     monSync?.handleWsEvent(evt.detail, now);
+  });
+
+  // Sincronización de referencia inicial de Control/Luces con ambos visores 3D (PC y móvil)
+  // Al confirmar que el control remoto está apagado en estado inicial, las luces del gemelo
+  // pasan a OFF para que la 1.ª pulsación de E encienda control y luces en fase con el carro físico.
+  document.getElementById("lights-estimation-form")?.addEventListener("submit", () => {
+    const est = window.SCARLETTE_LIGHTS?.getEstimatedState?.();
+    if (est && est.step === 0) {
+      controlMotion.setLightsState(false, "LUCES: SINCRONIZADAS (INICIAL OFF)");
+      monMotion?.setLightsState(false, "LUCES: SINCRONIZADAS (INICIAL OFF)");
+      logControl("Indicador Control/Luces sincronizado (inicial OFF): la 1.ª pulsación encenderá luces en el gemelo 3D.");
+    }
   });
 
   // Atajo global Escape para STOP prioritario

@@ -71,7 +71,12 @@ export class TwinMotionEngine {
     this.archTargetRad = 0;
     this.postureMode = "ENDEREZADO";
     this.lightsOn = true;
-    this.musicTrack = 0; // Ciclo real de 4 pulsaciones: 0=apagada, 1=Pista 1, 2=Pista 2, 3=Pista 3 -> 0
+    // Ciclo real de 4 pulsaciones del Terreneitor físico:
+    // 0 (inicial al prender / pulsación 4) = Ruido de motor (sin aro musical)
+    // 1 (pulsación 1) = Música 1 (efecto visual 1)
+    // 2 (pulsación 2) = Música 2 (efecto visual 2)
+    // 3 (pulsación 3) = Apagado (sin efecto visual)
+    this.musicTrack = 0;
     this.musicActive = false;
     this.musicPhase = 0;
 
@@ -90,6 +95,18 @@ export class TwinMotionEngine {
   markPoseUnknown(reason = "Reconexión sin telemetría medida") {
     this.stop(reason);
     this.poseStatus = `POSE DESCONOCIDA / ESTIMADA (${reason})`;
+  }
+
+  /**
+   * Sincroniza manualmente el estado estimado de luces (sin enviar comandos físicos).
+   * Usado por "Sincronizar indicador Control/Luces" para alinear el estado inicial del gemelo 3D.
+   */
+  setLightsState(on, note = null) {
+    this.lightsOn = Boolean(on);
+    if (note) {
+      this.activeLabel = note;
+    }
+    return this.lightsOn;
   }
 
   /**
@@ -127,13 +144,22 @@ export class TwinMotionEngine {
     }
 
     if (spec.kind === "music") {
-      // Ciclo real del botón Música (K) en el Terreneitor físico:
-      // 1ª pulsación -> Pista 1/3, 2ª -> Pista 2/3, 3ª -> Pista 3/3, 4ª -> Apagada (0)
+      // Ciclo real de 4 pulsaciones de Música (K) en el Terreneitor físico:
+      // Inicial (0) / 4ª pulsación -> Ruido de motor (sin efecto de música en 3D)
+      // 1ª pulsación -> Música 1 (efecto visual 1)
+      // 2ª pulsación -> Música 2 (efecto visual 2)
+      // 3ª pulsación -> Apagado (sin efecto visual)
       this.musicTrack = (this.musicTrack + 1) % 4;
-      this.musicActive = this.musicTrack > 0;
-      this.activeLabel = this.musicActive
-        ? `MUSICA: PISTA ${this.musicTrack}/3`
-        : "MUSICA: APAGADA";
+      this.musicActive = this.musicTrack === 1 || this.musicTrack === 2;
+      if (this.musicTrack === 1) {
+        this.activeLabel = "MUSICA: PISTA 1/2";
+      } else if (this.musicTrack === 2) {
+        this.activeLabel = "MUSICA: PISTA 2/2";
+      } else if (this.musicTrack === 3) {
+        this.activeLabel = "MUSICA: APAGADA";
+      } else {
+        this.activeLabel = "SONIDO: MOTOR";
+      }
       return {
         accepted: true,
         code,
@@ -206,9 +232,9 @@ export class TwinMotionEngine {
       this.archRad = clamp(this.archRad, 0, this.specs.ARCH_MAX_RAD);
     }
 
-    // 2. Pulso visual de música (K) diferenciado por pista (1=suave, 2=medio, 3=rápido)
+    // 2. Pulso visual de música (K) solo en Música 1 (suave) y Música 2 (rítmico)
     if (this.musicActive) {
-      const trackSpeed = this.musicTrack === 3 ? 11.8 : this.musicTrack === 2 ? 8.2 : 5.4;
+      const trackSpeed = this.musicTrack === 2 ? 8.6 : 5.4;
       this.musicPhase = (this.musicPhase + dt * trackSpeed) % (Math.PI * 2);
     }
 
@@ -281,6 +307,14 @@ export class TwinMotionEngine {
       postureMode: this.postureMode,
       lightsOn: this.lightsOn,
       musicTrack: this.musicTrack,
+      musicMode:
+        this.musicTrack === 1
+          ? "MUSICA_1"
+          : this.musicTrack === 2
+            ? "MUSICA_2"
+            : this.musicTrack === 3
+              ? "APAGADA"
+              : "MOTOR",
       musicActive: this.musicActive,
       musicPulse: this.musicActive ? 0.5 + 0.5 * Math.sin(this.musicPhase) : 0,
       wheelAngles: { ...this.wheelAngles },

@@ -421,21 +421,17 @@ export class TwinModelViewer {
       this.musicRing.position.set(pose.x, 0.002, pose.z);
       const track = pose.musicTrack || 0;
       if (track === 1) {
-        this.musicRing.material.color.setHex(0xff2d8d); // Pista 1: magenta neón
+        this.musicRing.material.color.setHex(0xff2d8d); // Pulsación 1 (Música 1): magenta neón
         const s = 0.94 + pose.musicPulse * 0.36;
         this.musicRing.scale.set(s, s, 1);
         this.musicRing.material.opacity = 0.58 * (1 - pose.musicPulse * 0.4);
       } else if (track === 2) {
-        this.musicRing.material.color.setHex(0x39e6a3); // Pista 2: menta rítmica
-        const s = 0.98 + pose.musicPulse * 0.52;
+        this.musicRing.material.color.setHex(0x39e6a3); // Pulsación 2 (Música 2): menta rítmica
+        const s = 0.98 + pose.musicPulse * 0.54;
         this.musicRing.scale.set(s, s, 1);
-        this.musicRing.material.opacity = 0.68 * (1 - pose.musicPulse * 0.38);
-      } else if (track === 3) {
-        this.musicRing.material.color.setHex(0xffd166); // Pista 3: dorado rápido
-        const s = 1.02 + pose.musicPulse * 0.68;
-        this.musicRing.scale.set(s, s, 1);
-        this.musicRing.material.opacity = 0.78 * (1 - pose.musicPulse * 0.35);
+        this.musicRing.material.opacity = 0.70 * (1 - pose.musicPulse * 0.38);
       } else {
+        // Estado 0 (Ruido de motor) y estado 3 (Apagado): sin aro musical en 3D
         this.musicRing.scale.set(0.95, 0.95, 1);
         this.musicRing.material.opacity = 0;
       }
