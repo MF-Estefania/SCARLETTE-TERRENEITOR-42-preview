@@ -3,10 +3,10 @@
 // reemplaza la imagen estática de CONTROL por el visor 3D articulado + hub de 4 modalidades,
 // y monta un visor 3D sincronizado en tiempo real dentro de MONITOREO.
 
-import { TwinMotionEngine } from "./twin-motion.js?v=54-7";
-import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-7";
+import { TwinMotionEngine } from "./twin-motion.js?v=54-10";
+import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-10";
 import { TwinModelViewer } from "./twin-model.js?v=54-7";
-import { ModalitiesHub } from "./modalities-hub.js?v=54-7";
+import { ModalitiesHub } from "./modalities-hub.js?v=54-10";
 
 const BASE_ID_TO_CODE = Object.freeze({
   1: "B",
@@ -173,6 +173,35 @@ function initTwinSystem() {
     joystickInfoEl,
     getAuthToken: () => window.SCARLETTE_API?.obtenerToken?.() || sessionStorage.getItem("scarlette_access_token") || null,
     onNeedArmReal: pulseArmRealButton,
+    onExecuteCustomDemo: async (idDemo, nombreDemo) => {
+      if (controlSync.mode !== TWIN_MODES.REAL || !controlSync.realArmed) {
+        pulseArmRealButton();
+        throw new Error("Modo REAL debe estar ARMADO para ejecutar DEMOs personalizadas en AWS.");
+      }
+      const api = window.SCARLETTE_API;
+      const vId = Number(window.SCARLETTE_CONFIG?.VEHICLE_ID) || controlSync.vehicleId;
+      controlSync.requestedState = `DEMO #${idDemo} (voice)`;
+      updateControlUI(controlSync.getState());
+      const res = await api.solicitar(`/vehiculos/${vId}/demos/${idDemo}/iniciar`, { method: "POST" });
+      controlSync.acceptedState = `HTTP aceptado (DEMO #${idDemo})`;
+      const el = document.getElementById("ctrl-twin-log-line");
+      if (el) el.textContent = `[${new Date().toLocaleTimeString("es-MX")}] [REAL · voice] DEMO #${idDemo} (${nombreDemo}) iniciada en AWS.`;
+      updateControlUI(controlSync.getState());
+      return res;
+    },
+    onCancelCustomDemo: async () => {
+      controlMotion.stop("Cancelar DEMO (voice)");
+      if (controlSync.mode === TWIN_MODES.DEMO) {
+        controlSync.acceptedState = "STOP local";
+        updateControlUI(controlSync.getState());
+        return;
+      }
+      const api = window.SCARLETTE_API;
+      const vId = Number(window.SCARLETTE_CONFIG?.VEHICLE_ID) || controlSync.vehicleId;
+      await api.solicitar(`/vehiculos/${vId}/demos/cancelar`, { method: "POST" });
+      controlSync.acceptedState = "Cancelar DEMO HTTP";
+      updateControlUI(controlSync.getState());
+    },
     onLog: (_lvl, msg) => {
       const el = document.getElementById("ctrl-twin-log-line");
       if (el) el.textContent = `[${new Date().toLocaleTimeString("es-MX")}] ${msg}`;

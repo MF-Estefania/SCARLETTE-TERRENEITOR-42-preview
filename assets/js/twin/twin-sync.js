@@ -7,7 +7,7 @@
 // 4. Solo una modalidad activa a la vez (joystick | vision | sensors | voice) con STOP automático al cambiar.
 // 5. Filtra vehículo/tipo, ignora duplicados y eventos obsoletos, y no reenvía órdenes tras reconectar.
 
-import { COMMAND_KINEMATICS } from "./twin-motion.js?v=54-7";
+import { COMMAND_KINEMATICS } from "./twin-motion.js?v=54-10";
 
 export const TWIN_MODES = Object.freeze({
   DEMO: "DEMO",

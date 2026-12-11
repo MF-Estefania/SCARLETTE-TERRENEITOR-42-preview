@@ -5,7 +5,7 @@
 // 4. IA por voz Gemini / Groq con conversación continua VAD, opuestos, confirmación y "adiós" (5.3)
 // Garantiza selección exclusiva (1 modalidad activa a la vez) y STOP automático al cambiar.
 
-import { CONTROL_MODALITIES } from "./twin-sync.js?v=54-7";
+import { CONTROL_MODALITIES } from "./twin-sync.js?v=54-10";
 import {
   evaluateHands,
   createNeutralCalibration,
@@ -87,40 +87,75 @@ function localVoiceParser(text) {
     return { valido: false, transcripcion: text, codigo: null, duracion_ms: 0, accion_conversacion: "DESCARTAR", motivo: "Descarte por voz." };
   }
 
+  // Cancelar DEMO personalizada ("cancela la demo", "detén la demo")
+  if (/\b(?:cancela|cancelar|deten|detener|para|parar)\s+(?:la\s+)?demo\b/.test(plain)) {
+    return {
+      valido: true,
+      transcripcion: text,
+      tipo_accion: "cancelar_demo",
+      codigo: "CANCELAR_DEMO",
+      duracion_ms: 0,
+      motivo: "Cancelar DEMO activa (respaldo local)"
+    };
+  }
+
+  // Extraer segundos o grados si el usuario los indicó (ej. "3 segundos", "90 grados")
+  let customDurationMs = 700;
+  let customDegrees = null;
+  const secMatch = plain.match(/(\d+(?:[.,]\d+)?)\s*(?:segundos?|seg\b|s\b)/);
+  if (secMatch) {
+    const secs = parseFloat(secMatch[1].replace(",", "."));
+    if (Number.isFinite(secs) && secs >= 0.2 && secs <= 10) {
+      customDurationMs = Math.round(secs * 1000);
+    }
+  }
+  const degMatch = plain.match(/(\d+)\s*(?:grados?|°)/);
+  if (degMatch && !/\b360\b/.test(plain)) {
+    const deg = parseInt(degMatch[1], 10);
+    if (deg >= 15 && deg <= 720) {
+      customDegrees = deg;
+      customDurationMs = Math.round(55 + (deg / 360) * 910);
+    }
+  }
+
   // Razonamiento de opuestos / frases contradictorias (incluyendo vocativo "scarlette")
   const hasOpposite = /\b(lo\s+contrario|lo\s+opuesto|al\s+reves|sentido\s+contrario|lado\s+contrario|lado\s+opuesto|direccion\s+contraria|direccion\s+opuesta)\b/.test(plain);
   if (hasOpposite) {
     if (/diagonal.*izquierda|izquierda.*diagonal/.test(plain)) {
-      return { valido: true, transcripcion: text, codigo: "F", duracion_ms: 700, motivo: "Opuesto de diagonal izquierda -> DIAGONAL DERECHA" };
+      return { valido: true, transcripcion: text, tipo_accion: "movimiento", codigo: "F", duracion_ms: customDurationMs, grados: customDegrees, motivo: "Opuesto de diagonal izquierda -> DIAGONAL DERECHA" };
     }
     if (/diagonal.*derecha|derecha.*diagonal/.test(plain)) {
-      return { valido: true, transcripcion: text, codigo: "D", duracion_ms: 700, motivo: "Opuesto de diagonal derecha -> DIAGONAL IZQUIERDA" };
+      return { valido: true, transcripcion: text, tipo_accion: "movimiento", codigo: "D", duracion_ms: customDurationMs, grados: customDegrees, motivo: "Opuesto de diagonal derecha -> DIAGONAL IZQUIERDA" };
     }
     if (/izquierda/.test(plain)) {
-      const turn = /\b(gira|girar|dobla|doblar|vuelta)\b/.test(plain);
+      const turn = /\b(gira|girar|dobla|doblar|vuelta)\b/.test(plain) || customDegrees !== null;
       return {
         valido: true,
         transcripcion: text,
+        tipo_accion: "movimiento",
         codigo: turn ? "N" : "I",
-        duracion_ms: 700,
+        duracion_ms: customDurationMs,
+        grados: customDegrees,
         motivo: turn ? "Opuesto de girar izquierda -> GIRO DERECHA" : "Opuesto de ir a la izquierda -> RECTO DERECHA"
       };
     }
     if (/derecha/.test(plain)) {
-      const turn = /\b(gira|girar|dobla|doblar|vuelta)\b/.test(plain);
+      const turn = /\b(gira|girar|dobla|doblar|vuelta)\b/.test(plain) || customDegrees !== null;
       return {
         valido: true,
         transcripcion: text,
+        tipo_accion: "movimiento",
         codigo: turn ? "M" : "G",
-        duracion_ms: 700,
+        duracion_ms: customDurationMs,
+        grados: customDegrees,
         motivo: turn ? "Opuesto de girar derecha -> GIRO IZQUIERDA" : "Opuesto de ir a la derecha -> RECTO IZQUIERDA"
       };
     }
     if (/\b(avanz|adelante|frente)\b/.test(plain)) {
-      return { valido: true, transcripcion: text, codigo: "C", duracion_ms: 700, motivo: "Opuesto de avanzar -> RETROCEDER" };
+      return { valido: true, transcripcion: text, tipo_accion: "movimiento", codigo: "C", duracion_ms: customDurationMs, motivo: "Opuesto de avanzar -> RETROCEDER" };
     }
     if (/\b(retroced|atras|reversa)\b/.test(plain)) {
-      return { valido: true, transcripcion: text, codigo: "B", duracion_ms: 700, motivo: "Opuesto de retroceder -> AVANZAR" };
+      return { valido: true, transcripcion: text, tipo_accion: "movimiento", codigo: "B", duracion_ms: customDurationMs, motivo: "Opuesto de retroceder -> AVANZAR" };
     }
   }
 
@@ -136,8 +171,8 @@ function localVoiceParser(text) {
     ["G", /\b(?:recto|lateral|ir|ve|desplaza(?:te|r)?|muevete)\s+(?:a\s+la\s+)?izquierda\b/],
     ["I", /\b(?:recto|lateral|ir|ve|desplaza(?:te|r)?|muevete)\s+(?:a\s+la\s+)?derecha\b/],
     ["L", /\b(360|vuelta\s+completa|trompo)\b/],
-    ["M", /\b(?:gira|girar|vuelta|dobla)\s+(?:a\s+la\s+)?izquierda\b/],
-    ["N", /\b(?:gira|girar|vuelta|dobla)\s+(?:a\s+la\s+)?derecha\b/],
+    ["M", /\b(?:gira|girar|vuelta|dobla)\b.*\bizquierda\b/],
+    ["N", /\b(?:gira|girar|vuelta|dobla)\b.*\bderecha\b/],
     ["H", /\b(endereza|joroba|postura|chasis)\b/],
     ["E", /\b(luces|luz|faros)\b/],
     ["K", /\b(musica|cancion|sonido)\b/],
@@ -147,7 +182,15 @@ function localVoiceParser(text) {
   ];
   for (const [code, re] of rules) {
     if (re.test(plain)) {
-      return { valido: true, transcripcion: text, codigo: code, duracion_ms: 700, motivo: "Respaldo local DEMO" };
+      return {
+        valido: true,
+        transcripcion: text,
+        tipo_accion: "movimiento",
+        codigo: code,
+        duracion_ms: customDurationMs,
+        grados: customDegrees,
+        motivo: "Respaldo local DEMO"
+      };
     }
   }
   return { valido: false, transcripcion: text, codigo: null, duracion_ms: 0, motivo: "Instrucción ambigua o fuera del catálogo." };
@@ -164,13 +207,25 @@ function getScreenOrientationAngle() {
 }
 
 export class ModalitiesHub {
-  constructor({ mountEl, syncController, getAuthToken, joystickEl = null, joystickInfoEl = null, onNeedArmReal = null, onLog = () => {} }) {
+  constructor({
+    mountEl,
+    syncController,
+    getAuthToken,
+    joystickEl = null,
+    joystickInfoEl = null,
+    onNeedArmReal = null,
+    onExecuteCustomDemo = null,
+    onCancelCustomDemo = null,
+    onLog = () => {}
+  }) {
     this.mountEl = mountEl;
     this.sync = syncController;
     this.getAuthToken = getAuthToken;
     this.joystickEl = joystickEl;
     this.joystickInfoEl = joystickInfoEl;
     this.onNeedArmReal = onNeedArmReal;
+    this.onExecuteCustomDemo = onExecuteCustomDemo;
+    this.onCancelCustomDemo = onCancelCustomDemo;
     this.onLog = onLog;
 
     // Estado completo de Visión / Gestos (Práctica 5.1 — 2 manos, 13 movs + STOP)
@@ -1057,6 +1112,7 @@ export class ModalitiesHub {
     fd.append("provider", provider);
     fd.append("vehicle_id", String(this.sync.vehicleId));
     fd.append("duration_ms", String(Math.max(200, Math.min(8000, Math.round(durationMs)))));
+    fd.append("extended_mode", "true");
 
     this.voiceAbortController = new AbortController();
     try {
@@ -1094,6 +1150,7 @@ export class ModalitiesHub {
         fd.append("text", text);
         fd.append("provider", provider);
         fd.append("vehicle_id", String(this.sync.vehicleId));
+        fd.append("extended_mode", "true");
         try {
           if (statusEl) statusEl.textContent = `Consultando ${provider.toUpperCase()}...`;
           const resp = await fetch(`${VOICE_API_URL}/interpret`, {
@@ -1170,8 +1227,9 @@ export class ModalitiesHub {
 
     const provTag = data?.proveedor ? String(data.proveedor).toUpperCase() : "LOCAL";
     const latTag = Number.isFinite(Number(data?.latencia_ms)) ? ` · ${data.latencia_ms} ms` : "";
+    const tipoAccion = data?.tipo_accion || "movimiento";
 
-    if (!data?.valido || !data?.codigo) {
+    if (!data?.valido || (!data?.codigo && tipoAccion === "movimiento")) {
       this.pendingVoiceProposal = null;
       if (statusEl) statusEl.textContent = `Rechazada (${provTag}${latTag})`;
       this.#renderVoiceProposal(`Rechazada ("${data?.transcripcion || ""}"): ${data?.motivo || "inválida"}`, false);
@@ -1179,11 +1237,34 @@ export class ModalitiesHub {
     }
 
     this.pendingVoiceProposal = data;
-    if (statusEl) statusEl.textContent = `${provTag}${latTag} -> ${data.codigo}`;
     const reason = data.razonamiento || data.motivo ? ` (${data.razonamiento || data.motivo})` : "";
     const confirmHint = this.audioManager.isConversing() ? 'Di "confirmar" o pulsa Confirmar.' : "Pulsa Confirmar.";
+
+    if (tipoAccion === "demo_personalizada" && data.id_demo) {
+      const demoLabel = data.nombre_demo || `DEMO #${data.id_demo}`;
+      if (statusEl) statusEl.textContent = `${provTag}${latTag} -> DEMO #${data.id_demo}`;
+      this.#renderVoiceProposal(
+        `"${data.transcripcion}" -> DEMO #${data.id_demo} (${demoLabel}). ${confirmHint}`,
+        true
+      );
+      return;
+    }
+
+    if (tipoAccion === "cancelar_demo") {
+      if (statusEl) statusEl.textContent = `${provTag}${latTag} -> CANCELAR DEMO`;
+      this.#renderVoiceProposal(
+        `"${data.transcripcion}" -> Cancelar DEMO activa. ${confirmHint}`,
+        true
+      );
+      return;
+    }
+
+    const timingLabel = Number.isInteger(data.grados)
+      ? `${data.grados}° (≈ ${data.duracion_ms || 700} ms)`
+      : `${data.duracion_ms || 700} ms`;
+    if (statusEl) statusEl.textContent = `${provTag}${latTag} -> ${data.codigo}`;
     this.#renderVoiceProposal(
-      `"${data.transcripcion}" -> ${data.codigo} · ${data.duracion_ms || 700} ms${reason}. ${confirmHint}`,
+      `"${data.transcripcion}" -> ${data.codigo} · ${timingLabel}${reason}. ${confirmHint}`,
       true
     );
   }
@@ -1201,15 +1282,65 @@ export class ModalitiesHub {
     if (!this.pendingVoiceProposal) return;
     const statusEl = this.mountEl.querySelector("#hub-voice-status");
     const p = this.pendingVoiceProposal;
+    const tipoAccion = p.tipo_accion || "movimiento";
+
+    // Cancelar DEMO siempre permitida por seguridad en REAL (o detiene simulación en DEMO)
+    if (tipoAccion === "cancelar_demo") {
+      this.pendingVoiceProposal = null;
+      this.#renderVoiceProposal("Cancelando DEMO...", false);
+      try {
+        if (this.onCancelCustomDemo) {
+          await this.onCancelCustomDemo();
+        } else {
+          await this.#emitFrom(CONTROL_MODALITIES.VOICE, "STOP", { confirmedByUser: true, rethrow: true });
+        }
+        if (statusEl) statusEl.textContent = "DEMO cancelada";
+        this.#renderVoiceProposal("Cancelación de DEMO solicitada.", false);
+      } catch (err) {
+        this.pendingVoiceProposal = p;
+        const msg = err?.message || String(err);
+        if (statusEl) statusEl.textContent = "No cancelada · Reintenta";
+        this.#renderVoiceProposal(`Error al cancelar DEMO: ${msg}`, true);
+      }
+      return;
+    }
 
     if (this.sync.mode === "REAL" && !this.sync.realArmed) {
       if (statusEl) statusEl.textContent = "REAL DESARMADO · Pulsa Habilitar REAL";
+      const targetTxt = tipoAccion === "demo_personalizada" ? `DEMO #${p.id_demo}` : p.codigo;
       this.#renderVoiceProposal(
-        `Propuesta lista (${p.codigo}). Pulsa 'Habilitar REAL' arriba en el Gemelo 3D y luego Confirmar.`,
+        `Propuesta lista (${targetTxt}). Pulsa 'Habilitar REAL' arriba en el Gemelo 3D y luego Confirmar.`,
         true
       );
       this.onLog("warn", "[BLOQUEADO] Modo REAL desarmado. Pulsa 'Habilitar REAL' antes de confirmar la orden de voz.");
       this.onNeedArmReal?.();
+      return;
+    }
+
+    // Ejecución de DEMO personalizada guardada en RDS (POST /vehiculos/{id}/demos/{id_demo}/iniciar)
+    if (tipoAccion === "demo_personalizada" && p.id_demo) {
+      if (this.sync.mode === "DEMO") {
+        if (statusEl) statusEl.textContent = "Cambia a REAL para DEMO de RDS";
+        this.#renderVoiceProposal(
+          `DEMO #${p.id_demo} (${p.nombre_demo || ""}) es una rutina de RDS. Cambia a REAL y pulsa 'Habilitar REAL' para ejecutarla.`,
+          true
+        );
+        this.onLog("warn", `[Voz IA] DEMO #${p.id_demo} requiere modo REAL ARMADO para ejecutarse en AWS/Terreneitor.`);
+        return;
+      }
+      this.pendingVoiceProposal = null;
+      this.#renderVoiceProposal(`Iniciando DEMO #${p.id_demo} (${p.nombre_demo || ""})...`, false);
+      try {
+        if (!this.onExecuteCustomDemo) throw new Error("Adaptador de DEMO personalizada no disponible.");
+        await this.onExecuteCustomDemo(p.id_demo, p.nombre_demo || `DEMO #${p.id_demo}`);
+        if (statusEl) statusEl.textContent = `DEMO #${p.id_demo} iniciada`;
+        this.#renderVoiceProposal(`Confirmada: DEMO #${p.id_demo} (${p.nombre_demo || ""}).`, false);
+      } catch (err) {
+        this.pendingVoiceProposal = p;
+        const msg = err?.message || String(err);
+        if (statusEl) statusEl.textContent = "No ejecutada · Reintenta";
+        this.#renderVoiceProposal(`Error al iniciar DEMO #${p.id_demo}: ${msg}`, true);
+      }
       return;
     }
 
@@ -1221,8 +1352,9 @@ export class ModalitiesHub {
         confirmedByUser: true,
         rethrow: true
       });
-      if (statusEl) statusEl.textContent = `Confirmada: ${p.codigo}`;
-      this.#renderVoiceProposal(`Confirmada: ${p.codigo} ("${p.transcripcion}").`, false);
+      const timingTag = Number.isInteger(p.grados) ? `${p.grados}°` : `${p.duracion_ms || 700} ms`;
+      if (statusEl) statusEl.textContent = `Confirmada: ${p.codigo} (${timingTag})`;
+      this.#renderVoiceProposal(`Confirmada: ${p.codigo} · ${timingTag} ("${p.transcripcion}").`, false);
     } catch (err) {
       this.pendingVoiceProposal = p;
       const msg = err?.message || String(err);
