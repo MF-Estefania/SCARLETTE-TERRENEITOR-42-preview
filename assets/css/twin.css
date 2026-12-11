@@ -805,6 +805,36 @@
     white-space: nowrap;
   }
 
+  /* Evitar desbordamiento horizontal de estados/textos dentro de Gestos, Sensores y Voz IA */
+  .panel-page.user-navigation .modalities-inline,
+  .panel-page.user-navigation .modality-pane {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden;
+  }
+
+  .panel-page.user-navigation #hub-voice-status,
+  .panel-page.user-navigation #hub-vision-status,
+  .panel-page.user-navigation #hub-sensor-status {
+    display: block !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    border-radius: 8px !important;
+    text-align: left !important;
+    line-height: 1.22 !important;
+  }
+
+  .panel-page.user-navigation #hub-voice-text-form {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .panel-page.user-navigation #hub-voice-text {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
   .panel-page.user-navigation .twin-side-trace-title,
   .panel-page.user-navigation .gesture-legend-title {
     font-size: 0.66rem !important;
@@ -837,7 +867,7 @@
   }
 
   .panel-page.user-navigation .topbar {
-    position: static !important;
+    position: relative !important;
     background: #0e0a14 !important;
     padding: 6px 8px !important;
     gap: 5px !important;
@@ -870,7 +900,7 @@
   }
 
   .panel-page.user-navigation .app-shell {
-    padding: 6px 8px calc(var(--panel-stop-bar-height) + 12px) !important;
+    padding: 6px 8px calc(var(--panel-stop-bar-height) + 22px) !important;
   }
 
   /* HUD compacto: elimina saltos huérfanos y alinea Cambiar Unidad en 1 línea */
@@ -1230,7 +1260,7 @@
     padding: 1px 4px !important;
   }
 
-  /* Botón DETENER fijo siempre accesible abajo en vertical */
+  /* Botón DETENER fijo siempre accesible abajo en vertical (fondo sólido sin traslape) */
   .panel-page.user-navigation .stop-band {
     position: fixed !important;
     bottom: 0;
@@ -1240,8 +1270,8 @@
     height: var(--panel-stop-bar-height) !important;
     margin: 0 !important;
     padding: 6px 12px calc(6px + var(--panel-safe-bottom)) !important;
-    background: rgba(8, 9, 15, 0.96);
-    border-top: 1px solid rgba(255, 45, 141, 0.25);
+    background: #08090f !important;
+    border-top: 1px solid rgba(255, 45, 141, 0.32) !important;
   }
 
   .panel-page.user-navigation .stop-band .emergency-stop {
@@ -1270,7 +1300,7 @@
   }
 
   .panel-page.user-navigation .topbar {
-    position: static !important;
+    position: relative !important;
     background: #0e0a14 !important;
     display: flex !important;
     flex-wrap: nowrap !important;
@@ -1478,6 +1508,26 @@
   .panel-page.user-navigation .sensor-sliders-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 4px !important;
+  }
+
+  /* Escala limpia en Voz IA horizontal sin desbordamiento de texto ni controles sobredimensionados */
+  .panel-page.user-navigation #hub-voice-provider {
+    font-size: 0.72rem !important;
+    padding: 2px 22px 2px 6px !important;
+    height: 26px !important;
+    line-height: 1.2 !important;
+  }
+
+  .panel-page.user-navigation #hub-voice-text {
+    font-size: 0.76rem !important;
+    padding: 4px 7px !important;
+    height: 30px !important;
+    min-width: 0 !important;
+  }
+
+  .panel-page.user-navigation #hub-voice-status {
+    font-size: 0.62rem !important;
+    padding: 3px 6px !important;
   }
 
   /* Botones adicionales con altura automática holgada para 0 colisiones entre filas */
