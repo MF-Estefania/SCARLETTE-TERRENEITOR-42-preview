@@ -5,7 +5,7 @@
 // 4. IA por voz Gemini / Groq con conversación continua VAD, opuestos, confirmación y "adiós" (5.3)
 // Garantiza selección exclusiva (1 modalidad activa a la vez) y STOP automático al cambiar.
 
-import { CONTROL_MODALITIES } from "./twin-sync.js?v=54-12";
+import { CONTROL_MODALITIES } from "./twin-sync.js?v=54-13";
 import {
   evaluateHands,
   createNeutralCalibration,
@@ -1360,9 +1360,17 @@ export class ModalitiesHub {
     this.pendingVoiceProposal = null;
     this.#renderVoiceProposal(`Ejecutando: ${p.codigo} ("${p.transcripcion}")...`, false);
     try {
+      const plainTx = stripAccents(p.transcripcion || "");
+      const hasExplicitSeconds =
+        /\b(?:\d+(?:[.,]\d+)?|un|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media)\s*(?:segundos?|seg\b|s\b)/i.test(plainTx);
+      const durNum = Number(p.duracion_ms);
+      const hasCustomDuration = Number.isFinite(durNum) && durNum > 0 && (durNum < 500 || durNum > 1000);
+      const useCalibratedOrigin = Number.isInteger(p.grados) || hasExplicitSeconds || hasCustomDuration;
+
       await this.#emitFrom(CONTROL_MODALITIES.VOICE, p.codigo, {
         durationMs: p.duracion_ms || 700,
         confirmedByUser: true,
+        customCalibrated: useCalibratedOrigin,
         rethrow: true
       });
       const timingTag = Number.isInteger(p.grados) ? `${p.grados}°` : `${p.duracion_ms || 700} ms`;

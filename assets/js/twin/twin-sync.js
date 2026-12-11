@@ -178,7 +178,7 @@ export class TwinSyncController {
    * - En DEMO: anima el gemelo 3D localmente sin escribir en AWS.
    * - En REAL: exige estar armado y envía REST; NO anima el gemelo hasta recibir evento WSS válido.
    */
-  async dispatchFromModality(modality, rawCode, { durationMs = null, confirmedByUser = true } = {}) {
+  async dispatchFromModality(modality, rawCode, { durationMs = null, confirmedByUser = true, customCalibrated = false } = {}) {
     if (this.readOnly) {
       throw new Error("Este visor está en modo solo lectura (MONITOREO).");
     }
@@ -230,7 +230,7 @@ export class TwinSyncController {
     }
 
     this.#emit();
-    const httpRes = await this.onSendRemoteCommand(realCmd, modality, durationMs);
+    const httpRes = await this.onSendRemoteCommand(realCmd, modality, durationMs, { customCalibrated });
     this.acceptedState = `HTTP aceptado (${code} · #${realCmd.id_comando})`;
     this.onLog(
       "ok",

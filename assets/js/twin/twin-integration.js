@@ -4,9 +4,9 @@
 // y monta un visor 3D sincronizado en tiempo real dentro de MONITOREO.
 
 import { TwinMotionEngine } from "./twin-motion.js?v=54-12";
-import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-12";
+import { TwinSyncController, TWIN_MODES, CONTROL_MODALITIES } from "./twin-sync.js?v=54-13";
 import { TwinModelViewer } from "./twin-model.js?v=54-11";
-import { ModalitiesHub } from "./modalities-hub.js?v=54-12";
+import { ModalitiesHub } from "./modalities-hub.js?v=54-13";
 
 const BASE_ID_TO_CODE = Object.freeze({
   1: "B",
@@ -106,13 +106,20 @@ function initTwinSystem() {
     motionEngine: controlMotion,
     vehicleId: Number(window.SCARLETTE_CONFIG?.VEHICLE_ID) || 1,
     readOnly: false,
-    onSendRemoteCommand: async (realCmd, modality, durationMs = null) => {
+    onSendRemoteCommand: async (realCmd, modality, durationMs = null, opts = {}) => {
       const api = window.SCARLETTE_API;
       const vId = Number(window.SCARLETTE_CONFIG?.VEHICLE_ID) || controlSync.vehicleId;
       const codeUpper = String(realCmd.codigo || "").toUpperCase();
-      const payload = { id_comando: realCmd.id_comando, origen: `scarlette_${modality}` };
       // Enviar duracion_ms calibrada únicamente para comandos de desplazamiento/giro (no para pulsos E/H/K/J)
       const isTimedMotion = !["E", "H", "K", "J"].includes(codeUpper);
+      // El firmware ESP8266 v1.10 aplica el temporizador local exacto duracion_ms (100–12000 ms)
+      // cuando origen === "scarlette_personalizado". Para órdenes de Voz IA con grados o segundos
+      // calibrados usamos ese origen para que el Terreneitor físico ejecute el tiempo exacto sin re-flashear.
+      const origen =
+        modality === CONTROL_MODALITIES.VOICE && opts?.customCalibrated && isTimedMotion
+          ? "scarlette_personalizado"
+          : `scarlette_${modality}`;
+      const payload = { id_comando: realCmd.id_comando, origen };
       if (isTimedMotion && durationMs && Number.isFinite(Number(durationMs))) {
         payload.duracion_ms = Math.max(100, Math.min(12000, Math.round(Number(durationMs))));
       }
