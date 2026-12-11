@@ -768,14 +768,55 @@
   .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) {
     display: flex !important;
     flex-direction: column !important;
-    gap: 10px !important;
-    padding: 10px !important;
+    gap: 8px !important;
+    padding: 8px !important;
   }
 
   .twin-stage-wrap,
   .twin-stage-wrap.is-control,
   .twin-stage-wrap.is-monitoring {
-    height: 215px;
+    height: 195px;
+  }
+
+  /* Tipografía y jerarquía unificada en móvil (sin alterar escritorio >= 992px) */
+  .panel-page.user-navigation .card-heading,
+  .panel-page.user-navigation .card-heading span,
+  .panel-page.user-navigation .twin-title {
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+  }
+
+  .panel-page.user-navigation .card-heading .icon {
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0;
+  }
+
+  .panel-page.user-navigation .twin-badge,
+  .panel-page.user-navigation .badge-scarlette-vendido,
+  .panel-page.user-navigation .badge-scarlette-exhibicion,
+  .panel-page.user-navigation .badge-scarlette-disponible,
+  .panel-page.user-navigation .badge-scarlette-usuario {
+    font-size: 0.62rem !important;
+    padding: 2px 7px !important;
+    line-height: 1.2 !important;
+    text-transform: none !important;
+    white-space: nowrap;
+  }
+
+  .panel-page.user-navigation .twin-side-trace-title,
+  .panel-page.user-navigation .gesture-legend-title {
+    font-size: 0.66rem !important;
+  }
+
+  /* Evitar flecha blanca duplicada en selects móviles */
+  .panel-page.user-navigation select.form-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
 
   .voice-mini-input {
@@ -785,68 +826,116 @@
 
 /* =========================================================================
    RESPONSIVA CELULAR VERTICAL (Portrait <= 767.98px)
-   Prioriza Gemelo 3D arriba + Control de movimiento justo debajo sin desbordamiento horizontal
+   Tipografía uniforme, sin espacios muertos, sin recorte en MONITOREO y mínimo scroll
    ========================================================================= */
 @media (max-width: 767.98px) {
+  .panel-page.user-navigation {
+    --panel-stop-height: 42px;
+    --panel-stop-padding: 6px;
+    --panel-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --panel-stop-bar-height: calc(var(--panel-stop-height) + 12px + var(--panel-safe-bottom));
+  }
+
   .panel-page.user-navigation .topbar {
-    padding: 8px 10px !important;
-    gap: 6px !important;
+    position: static !important;
+    background: #0e0a14 !important;
+    padding: 6px 8px !important;
+    gap: 5px !important;
   }
 
   .panel-page.user-navigation .brand-name {
-    font-size: 1.15rem !important;
+    font-size: 1.05rem !important;
+  }
+
+  .panel-page.user-navigation .brand p {
+    font-size: 0.64rem !important;
+    margin: 0 !important;
+  }
+
+  .panel-page.user-navigation .topbar > .logout-button {
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    font-size: 0.7rem !important;
+  }
+
+  .panel-page.user-navigation .connection {
+    padding: 3px 5px !important;
+    gap: 4px !important;
+  }
+
+  .panel-page.user-navigation .connection-label,
+  .panel-page.user-navigation .connection-state {
+    font-size: 0.62rem !important;
+    line-height: 1.15 !important;
   }
 
   .panel-page.user-navigation .app-shell {
-    padding: 8px 10px calc(var(--panel-stop-bar-height, 68px) + 18px) !important;
+    padding: 6px 8px calc(var(--panel-stop-bar-height) + 12px) !important;
   }
 
+  /* HUD compacto: elimina saltos huérfanos y alinea Cambiar Unidad en 1 línea */
   .panel-page.user-navigation #vehicle-hud-banner {
-    padding: 8px 10px !important;
-    margin-bottom: 8px !important;
-    gap: 8px !important;
+    padding: 7px 9px !important;
+    margin-bottom: 6px !important;
+    gap: 5px !important;
   }
 
   .panel-page.user-navigation #vehicle-hud-banner .hud-icon-box {
     display: none;
   }
 
+  .panel-page.user-navigation #vehicle-hud-banner .hud-title {
+    font-size: 0.62rem !important;
+  }
+
   .panel-page.user-navigation #vehicle-hud-banner .hud-name {
-    font-size: 0.92rem !important;
+    font-size: 0.82rem !important;
   }
 
   .panel-page.user-navigation #vehicle-hud-banner .hud-meta {
-    font-size: 0.7rem !important;
+    font-size: 0.64rem !important;
+    line-height: 1.25 !important;
+    margin-top: 2px !important;
   }
 
   .panel-page.user-navigation #vehicle-hud-banner > div:last-child {
     width: 100%;
-    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner label[for="hud-unit-select"] {
+    font-size: 0.68rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0;
   }
 
   .panel-page.user-navigation #hud-unit-select {
-    font-size: 16px !important;
-    max-width: 100%;
+    font-size: 0.78rem !important;
+    padding: 4px 26px 4px 8px !important;
+    min-height: 30px !important;
     flex: 1 1 auto;
+    min-width: 0;
   }
 
   .panel-page.user-navigation #user-panel-tabs {
     gap: 5px !important;
-    margin-bottom: 8px !important;
+    margin-bottom: 6px !important;
   }
 
   .panel-page.user-navigation #user-panel-tabs button {
-    min-height: 38px !important;
-    padding: 6px 4px !important;
-    font-size: 0.76rem !important;
+    min-height: 34px !important;
+    padding: 5px 4px !important;
+    font-size: 0.74rem !important;
     letter-spacing: 0.02em;
   }
 
-  /* Orden ergonómico en celular vertical: Gemelo 3D -> Modalidades/Joystick -> Adicionales -> DEMO */
+  /* CONTROL vertical: Gemelo 3D arriba + Modalidades/Joystick justo debajo para caber juntos en pantalla */
   .panel-page.user-navigation .control-layout {
     display: flex !important;
     flex-direction: column !important;
-    gap: 10px !important;
+    gap: 8px !important;
     margin: 0 !important;
   }
 
@@ -862,8 +951,8 @@
 
   .panel-page.user-navigation #control-twin-shell {
     order: 1 !important;
-    padding: 8px 10px !important;
-    gap: 6px !important;
+    padding: 7px 9px !important;
+    gap: 5px !important;
   }
 
   .panel-page.user-navigation .joystick-column {
@@ -872,7 +961,7 @@
 
   .panel-page.user-navigation .additional-card {
     order: 3 !important;
-    padding: 10px !important;
+    padding: 8px 9px !important;
   }
 
   .panel-page.user-navigation .demo-column {
@@ -880,124 +969,309 @@
   }
 
   .panel-page.user-navigation .twin-stage-wrap.is-control {
-    height: 192px !important;
+    height: 168px !important;
   }
 
   .panel-page.user-navigation .twin-stage-wrap.is-monitoring {
-    height: 196px !important;
+    height: 174px !important;
   }
 
   .panel-page.user-navigation .twin-header {
-    gap: 5px;
+    gap: 4px !important;
   }
 
-  .panel-page.user-navigation .twin-title {
-    font-size: 0.82rem;
+  .panel-page.user-navigation .twin-title-row {
+    gap: 4px !important;
   }
 
   .panel-page.user-navigation .twin-toolbar {
     width: 100%;
-    justify-content: space-between;
+    gap: 4px !important;
   }
 
   .panel-page.user-navigation .twin-toolbar .twin-btn {
     flex: 1 1 auto;
-    min-height: 32px;
-    padding: 4px 6px;
-    font-size: 0.7rem;
+    min-height: 28px;
+    padding: 3px 5px;
+    font-size: 0.68rem;
   }
 
+  /* Botones de cámara en 1 sola fila sin dejar "Full" huérfano */
   .panel-page.user-navigation .twin-cam-pills {
-    gap: 3px;
+    width: 100%;
+    flex-wrap: nowrap !important;
+    justify-content: space-between;
+    gap: 2px !important;
   }
 
   .panel-page.user-navigation .twin-cam-pills .twin-btn {
-    padding: 3px 6px;
-    font-size: 0.65rem;
+    flex: 1 1 0;
+    padding: 2px 3px !important;
+    font-size: 0.59rem !important;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .panel-page.user-navigation .twin-hud-chip {
+    font-size: 0.6rem !important;
+    padding: 2px 5px !important;
   }
 
   .panel-page.user-navigation .joystick-card {
-    padding: 10px !important;
-  }
-
-  .panel-page.user-navigation .joystick {
-    width: 178px !important;
-    height: 178px !important;
-    aspect-ratio: 1 / 1 !important;
-    margin: 6px auto !important;
-  }
-
-  .panel-page.user-navigation .modality-tab {
-    min-height: 34px;
-    font-size: 0.72rem;
-  }
-
-  .panel-page.user-navigation .vision-video-wrap {
-    height: 132px;
-  }
-
-  .panel-page.user-navigation .legend-scroll-box.is-vision {
-    max-height: 175px;
-  }
-
-  .panel-page.user-navigation .legend-scroll-box.is-sensors {
-    max-height: 175px;
-  }
-
-  .panel-page.user-navigation .sensor-sliders-grid {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .panel-page.user-navigation .additional-card .movement-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    padding: 8px 9px !important;
     gap: 5px !important;
   }
 
+  .panel-page.user-navigation .joystick-card .card-heading,
+  .panel-page.user-navigation .additional-card .card-heading,
+  .panel-page.user-navigation .demo-card .card-heading {
+    margin-bottom: 5px !important;
+    padding-bottom: 4px !important;
+  }
+
+  .panel-page.user-navigation .joystick {
+    width: 148px !important;
+    height: 148px !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 2px auto !important;
+  }
+
+  .panel-page.user-navigation .joystick-card > .info-box,
+  .panel-page.user-navigation .demo-card .info-box {
+    display: none !important;
+  }
+
+  .panel-page.user-navigation .modality-tab {
+    min-height: 30px;
+    padding: 4px 2px;
+    font-size: 0.7rem;
+  }
+
+  .panel-page.user-navigation .vision-video-wrap {
+    height: 112px;
+  }
+
+  .panel-page.user-navigation .legend-scroll-box.is-vision,
+  .panel-page.user-navigation .legend-scroll-box.is-sensors {
+    max-height: 150px;
+  }
+
+  .panel-page.user-navigation .sensor-sliders-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  /* Elimina las 2 filas vacías heredadas (grid-template-rows: repeat(4,...)) en Movimientos adicionales */
+  .panel-page.user-navigation .additional-card .movement-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, auto) !important;
+    gap: 5px !important;
+    margin-top: 4px !important;
+  }
+
   .panel-page.user-navigation .additional-card .movement {
-    min-height: 52px !important;
+    min-height: 48px !important;
+    height: auto !important;
     padding: 4px 2px !important;
-    font-size: 0.66rem !important;
+    gap: 3px !important;
+    font-size: 0.64rem !important;
+    line-height: 1.12 !important;
+  }
+
+  .panel-page.user-navigation .additional-card .movement .icon {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .panel-page.user-navigation .lights-estimation,
+  .panel-page.user-navigation .lights-estimation-status {
+    margin-top: 3px !important;
+    font-size: 0.64rem !important;
   }
 
   .panel-page.user-navigation .demo-card {
-    padding: 10px !important;
+    padding: 8px 9px !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 8px !important;
+    gap: 6px !important;
+  }
+
+  .panel-page.user-navigation .demo-card .form-label {
+    font-size: 0.7rem !important;
+    margin-bottom: 2px !important;
+  }
+
+  .panel-page.user-navigation .demo-card .form-select {
+    font-size: 0.78rem !important;
+    padding: 5px 26px 5px 8px !important;
+    min-height: 32px !important;
+  }
+
+  .panel-page.user-navigation .demo-card .neon-button,
+  .panel-page.user-navigation .demo-card .outline-button {
+    padding: 6px 10px !important;
+    font-size: 0.76rem !important;
+    min-height: 34px !important;
   }
 
   .panel-page.user-navigation .twin-side-trace {
-    margin-top: 6px !important;
+    margin-top: 4px !important;
+    padding-top: 6px !important;
+    gap: 4px !important;
+  }
+
+  .panel-page.user-navigation .twin-trace-item {
+    padding: 3px 6px !important;
+    font-size: 0.64rem !important;
+  }
+
+  .panel-page.user-navigation .twin-trace-item strong {
+    font-size: 0.65rem !important;
+  }
+
+  .panel-page.user-navigation .twin-log-strip {
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    font-size: 0.62rem !important;
+  }
+
+  /* MONITOREO vertical: Último movimiento (1) -> Gemelo 3D (2) -> Historial sin recortes (3) */
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement {
+    order: 1 !important;
+    padding: 8px 10px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) #mon-twin-shell {
+    order: 2 !important;
+    padding: 7px 9px !important;
+    gap: 5px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .movement-history {
+    order: 3 !important;
+    padding: 8px 9px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin: 5px 0 3px !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement-fields dt {
+    font-size: 0.58rem !important;
+    letter-spacing: 0.03em !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement-fields dd {
+    font-size: 0.72rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement-status,
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement-note,
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-note,
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-status {
+    font-size: 0.64rem !important;
+    line-height: 1.25 !important;
+    margin: 2px 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Tabla de historial ajustada al ancho exacto del celular sin recortar Origen */
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table-scroll {
+    max-height: 260px !important;
+    margin-top: 4px !important;
+    overflow-x: hidden !important;
   }
 
   .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table {
-    min-width: 420px;
-    font-size: 0.78rem;
+    min-width: 0 !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    font-size: 0.62rem !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table th,
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table td {
+    padding: 4px 3px !important;
+    font-size: 0.6rem !important;
+    vertical-align: middle !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table th:nth-child(1),
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table td:nth-child(1) {
+    width: 34%;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table th:nth-child(2),
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table td:nth-child(2) {
+    width: 11%;
+    text-align: center;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table th:nth-child(3),
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table td:nth-child(3) {
+    width: 31%;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table th:nth-child(4),
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table td:nth-child(4) {
+    width: 24%;
+    text-align: right;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table td:nth-child(4) .badge-scarlette-usuario {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.54rem !important;
+    padding: 1px 4px !important;
+  }
+
+  /* Botón DETENER fijo siempre accesible abajo en vertical */
+  .panel-page.user-navigation .stop-band {
+    position: fixed !important;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    height: var(--panel-stop-bar-height) !important;
+    margin: 0 !important;
+    padding: 6px 12px calc(6px + var(--panel-safe-bottom)) !important;
+    background: rgba(8, 9, 15, 0.96);
+    border-top: 1px solid rgba(255, 45, 141, 0.25);
+  }
+
+  .panel-page.user-navigation .stop-band .emergency-stop {
+    height: var(--panel-stop-height) !important;
+    min-height: var(--panel-stop-height) !important;
+    padding: 6px 12px !important;
+    font-size: 0.86rem !important;
   }
 
   .panel-page.user-navigation .page-footer {
-    font-size: 0.68rem !important;
-    padding-bottom: 12px !important;
+    font-size: 0.64rem !important;
+    padding: 4px 0 8px !important;
   }
 }
 
 /* =========================================================================
    RESPONSIVA CELULAR HORIZONTAL (Landscape: ancho <= 1024px y alto <= 540px)
-   Layout 2 columnas lado a lado: Control (izq) + Gemelo 3D & Adicionales (der)
-   Corrige además las reglas heredadas de demo-card para que DEMO & Trazabilidad nunca se encimen
+   Sin superposición de DETENER, sin colisión de botones, tabla Historial aprovechada al 100%
    ========================================================================= */
 @media (orientation: landscape) and (max-height: 540px) and (max-width: 1024px) {
   .panel-page.user-navigation {
     overflow-x: hidden;
-    --panel-stop-height: 40px;
-    --panel-stop-padding: 5px;
-    --panel-safe-bottom: env(safe-area-inset-bottom, 0px);
-    --panel-stop-bar-height: calc(var(--panel-stop-height) + 10px + var(--panel-safe-bottom));
+    height: auto !important;
+    min-height: 100svh;
+    overflow-y: auto !important;
   }
 
   .panel-page.user-navigation .topbar {
     position: static !important;
+    background: #0e0a14 !important;
     display: flex !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
@@ -1007,7 +1281,7 @@
   }
 
   .panel-page.user-navigation .brand-name {
-    font-size: 1rem !important;
+    font-size: 0.98rem !important;
   }
 
   .panel-page.user-navigation .brand p {
@@ -1034,18 +1308,19 @@
 
   .panel-page.user-navigation .connection-label,
   .panel-page.user-navigation .connection-state {
-    font-size: 0.62rem !important;
+    font-size: 0.6rem !important;
     line-height: 1.1 !important;
   }
 
   .panel-page.user-navigation .topbar > .logout-button {
-    min-height: 30px !important;
-    padding: 4px 10px !important;
-    font-size: 0.7rem !important;
+    min-height: 28px !important;
+    padding: 3px 10px !important;
+    font-size: 0.68rem !important;
   }
 
   .panel-page.user-navigation .app-shell {
-    padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(var(--panel-stop-bar-height) + 10px) max(10px, env(safe-area-inset-left, 0px)) !important;
+    overflow: visible !important;
+    padding: 6px max(10px, env(safe-area-inset-right, 0px)) 12px max(10px, env(safe-area-inset-left, 0px)) !important;
   }
 
   .panel-page.user-navigation #vehicle-hud-banner {
@@ -1059,23 +1334,35 @@
     display: none;
   }
 
+  .panel-page.user-navigation #vehicle-hud-banner .hud-title {
+    font-size: 0.6rem !important;
+  }
+
   .panel-page.user-navigation #vehicle-hud-banner .hud-name {
-    font-size: 0.82rem !important;
+    font-size: 0.8rem !important;
   }
 
   .panel-page.user-navigation #vehicle-hud-banner .hud-meta {
-    font-size: 0.64rem !important;
+    font-size: 0.62rem !important;
   }
 
   .panel-page.user-navigation #vehicle-hud-banner > div:last-child {
     width: auto !important;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-page.user-navigation #vehicle-hud-banner label[for="hud-unit-select"] {
+    font-size: 0.66rem !important;
+    white-space: nowrap !important;
   }
 
   .panel-page.user-navigation #hud-unit-select {
-    font-size: 0.76rem !important;
+    font-size: 0.74rem !important;
     padding: 3px 24px 3px 8px !important;
-    min-height: 28px;
+    min-height: 28px !important;
   }
 
   .panel-page.user-navigation #user-panel-tabs {
@@ -1084,18 +1371,18 @@
   }
 
   .panel-page.user-navigation #user-panel-tabs button {
-    min-height: 32px !important;
+    min-height: 30px !important;
     padding: 4px 8px !important;
     font-size: 0.74rem !important;
   }
 
-  /* Grid 2 columnas limpio en landscape: Izquierda (Modalidades/Joystick) + Derecha (Gemelo 3D + Adicionales) */
+  /* Grid 2 columnas balanceadas en horizontal */
   .panel-page.user-navigation .control-layout {
     display: grid !important;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr) !important;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.42fr) !important;
     gap: 8px !important;
     margin: 0 !important;
-    align-items: start !important;
+    align-items: stretch !important;
   }
 
   .panel-page.user-navigation .control-layout > * {
@@ -1109,6 +1396,16 @@
   .panel-page.user-navigation .joystick-column {
     order: 1 !important;
     grid-column: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .panel-page.user-navigation .joystick-card {
+    flex: 1 1 auto !important;
+    padding: 7px 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
   }
 
   .panel-page.user-navigation .center-column {
@@ -1126,49 +1423,56 @@
   }
 
   .panel-page.user-navigation .twin-stage-wrap.is-control {
-    height: 146px !important;
+    height: 152px !important;
   }
 
-  .panel-page.user-navigation .twin-title {
-    font-size: 0.78rem !important;
+  .panel-page.user-navigation .twin-cam-pills {
+    width: 100%;
+    flex-wrap: nowrap !important;
+    justify-content: space-between;
+    gap: 2px !important;
   }
 
-  .panel-page.user-navigation .twin-badge {
+  .panel-page.user-navigation .twin-cam-pills .twin-btn {
+    flex: 1 1 0;
+    padding: 2px 3px !important;
     font-size: 0.58rem !important;
-    padding: 1px 6px !important;
+    white-space: nowrap;
   }
 
   .panel-page.user-navigation .twin-toolbar .twin-btn {
-    padding: 3px 6px !important;
+    padding: 2px 6px !important;
     font-size: 0.66rem !important;
     min-height: 26px !important;
   }
 
-  .panel-page.user-navigation .joystick-card {
-    padding: 7px 8px !important;
-  }
-
   .panel-page.user-navigation .joystick-card .card-heading,
   .panel-page.user-navigation .additional-card .card-heading {
-    font-size: 0.8rem !important;
     margin-bottom: 5px !important;
     padding-bottom: 4px !important;
   }
 
   .panel-page.user-navigation .joystick {
-    width: 128px !important;
-    height: 128px !important;
+    width: 146px !important;
+    height: 146px !important;
     aspect-ratio: 1 / 1 !important;
-    margin: 6px auto !important;
+    margin: auto !important;
+  }
+
+  .panel-page.user-navigation .joystick-card > .info-box {
+    display: flex !important;
+    font-size: 0.64rem !important;
+    padding: 5px 7px !important;
+    margin-top: 4px !important;
   }
 
   .panel-page.user-navigation .vision-video-wrap {
-    height: 76px !important;
+    height: 82px !important;
   }
 
   .panel-page.user-navigation .legend-scroll-box.is-vision,
   .panel-page.user-navigation .legend-scroll-box.is-sensors {
-    max-height: 112px !important;
+    max-height: 132px !important;
   }
 
   .panel-page.user-navigation .sensor-sliders-grid {
@@ -1176,29 +1480,36 @@
     gap: 4px !important;
   }
 
+  /* Botones adicionales con altura automática holgada para 0 colisiones entre filas */
   .panel-page.user-navigation .additional-card .movement-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 4px !important;
+    grid-template-rows: repeat(2, auto) !important;
+    gap: 5px !important;
+    margin-top: 4px !important;
   }
 
   .panel-page.user-navigation .additional-card .movement {
-    min-height: 40px !important;
-    padding: 3px 2px !important;
-    font-size: 0.64rem !important;
+    min-height: 48px !important;
+    height: auto !important;
+    padding: 4px 2px !important;
+    gap: 3px !important;
+    font-size: 0.62rem !important;
+    line-height: 1.12 !important;
   }
 
   .panel-page.user-navigation .additional-card .movement .icon {
     width: 15px !important;
     height: 15px !important;
+    flex-shrink: 0;
   }
 
   .panel-page.user-navigation .lights-estimation,
   .panel-page.user-navigation .lights-estimation-status {
     font-size: 0.62rem !important;
-    margin-top: 2px !important;
+    margin-top: 3px !important;
   }
 
-  /* DEMO & Rutinas en fila completa debajo: sobrescribe la antigua cuadrícula 4.1 */
+  /* DEMO & Rutinas desplegable debajo sin encimar nada */
   .panel-page.user-navigation .demo-column {
     order: 3 !important;
     grid-column: 1 / -1 !important;
@@ -1208,9 +1519,9 @@
     display: flex !important;
     align-items: center;
     gap: 8px;
-    min-height: 36px;
-    padding: 6px 10px;
-    font-size: 0.76rem;
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
     font-weight: 700;
     border: 1px solid rgba(255, 77, 166, 0.35);
     border-radius: 12px;
@@ -1263,60 +1574,97 @@
     padding-left: 10px;
   }
 
-  /* MONITOREO en celular horizontal: 2 columnas limpias (Último + Gemelo 3D | Historial) */
+  /* MONITOREO horizontal: aprovecha el 100% del alto para mostrar las 10 filas sin hueco negro */
   .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) {
     display: grid !important;
-    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr) !important;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.16fr) !important;
     grid-template-rows: auto 1fr !important;
     gap: 8px !important;
     padding: 8px !important;
+    align-items: stretch !important;
   }
 
   .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .last-movement {
+    order: unset !important;
     grid-column: 1 !important;
     grid-row: 1 !important;
     padding: 8px 10px !important;
   }
 
   .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) #mon-twin-shell {
+    order: unset !important;
     grid-column: 1 !important;
     grid-row: 2 !important;
     padding: 7px 8px !important;
+    gap: 4px !important;
   }
 
   .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .twin-stage-wrap.is-monitoring {
-    height: 142px !important;
-    min-height: 142px !important;
+    height: 150px !important;
+    min-height: 150px !important;
   }
 
   .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .movement-history {
+    order: unset !important;
     grid-column: 2 !important;
     grid-row: 1 / span 2 !important;
     padding: 8px 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
   }
 
-  /* Barra STOP fija compacta al fondo en horizontal */
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table-scroll {
+    flex: 1 1 auto !important;
+    max-height: none !important;
+    height: auto !important;
+    margin-top: 4px !important;
+    overflow-x: hidden !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table {
+    min-width: 0 !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table th,
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table td {
+    padding: 4px 4px !important;
+    font-size: 0.62rem !important;
+  }
+
+  .panel-page.user-navigation #user-monitoring-panel.has-twin-layout:not([hidden]) .history-table td:nth-child(4) .badge-scarlette-usuario {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.56rem !important;
+    padding: 1px 4px !important;
+  }
+
+  .panel-page.user-navigation .twin-trace-item strong {
+    font-size: 0.64rem !important;
+  }
+
+  /* DETENER inline en horizontal (no tapa los botones del visor 3D ni de Movimientos adicionales) */
   .panel-page.user-navigation .stop-band {
-    position: fixed !important;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-    height: var(--panel-stop-bar-height) !important;
-    padding: 5px 14px calc(5px + var(--panel-safe-bottom)) !important;
-    margin: 0 !important;
-    background: rgba(8, 9, 15, 0.96);
+    position: static !important;
+    height: auto !important;
+    margin: 8px 0 2px !important;
+    padding: 2px 0 !important;
+    background: transparent !important;
+    border: 0 !important;
   }
 
   .panel-page.user-navigation .stop-band .emergency-stop {
-    height: 40px !important;
-    min-height: 40px !important;
-    padding: 6px 14px !important;
-    font-size: 0.85rem !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 4px 14px !important;
+    font-size: 0.82rem !important;
   }
 
   .panel-page.user-navigation .page-footer {
     font-size: 0.62rem !important;
-    padding: 4px 0 8px !important;
+    padding: 4px 0 6px !important;
   }
 }
